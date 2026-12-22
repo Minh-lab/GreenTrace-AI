@@ -1,0 +1,28 @@
+{
+  "ministry_left": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+  "ministry_right": "BỘ NÔNG NGHIỆP VÀ PTNT",
+  "university": "Trường Đại học Thủy lợi",
+  "authors": ["Nguyễn Minh"],
+  "title": "Nghiên cứu ứng dụng Blockchain truy xuất nguồn gốc rau củ",
+  "doc_type": "Bài nghiên cứu chuyên đề",
+  "course": "Môn học: Chuyên đề phần mềm",
+  "major": "Kỹ thuật phần mềm",
+  "major_code": "",
+  "supervisor": "TS. Nguyễn Thọ Thông",
+  "city": "Hà Nội",
+  "year": "2026",
+  "logo": "logo_dhtl.png",
+  "abbreviations": {
+    "API": "Application Programming Interface (Giao diện lập trình ứng dụng)",
+    "CID": "Content Identifier (Mã định danh nội dung)",
+    "CSDL": "Cơ sở dữ liệu",
+    "HTX": "Hợp tác xã",
+    "IoT": "Internet of Things (Internet vạn vật)",
+    "IPFS": "InterPlanetary File System (Hệ thống tệp liên hành tinh)",
+    "MSP": "Membership Service Provider (Dịch vụ quản lý định danh thành viên)",
+    "QR": "Quick Response (Mã phản hồi nhanh)",
+    "RFID": "Radio-Frequency Identification (Nhận dạng qua tần số vô tuyến)",
+    "TCVN": "Tiêu chuẩn Quốc gia Việt Nam",
+    "VietGAP": "Vietnamese Good Agricultural Practices (Thực hành sản xuất nông nghiệp tốt tại Việt Nam)"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "tasic2025": {
+    "type": "article",
+    "authors": ["I. Tasic", "R. R. Benaissa", "P. A. Gómez", "J. A. Fernandez", "M.-D. Cano"],
+    "title": "Revisiting Traceability of Vegetable Fresh-Products in the EU: Why Blockchain Does (Not) Work?",
+    "journal": "Internet Technology Letters",
+    "volume": "8",
+    "number": "6",
+    "pages": "e647",
+    "year": 2025
+  },
+  "feng2020": {
+    "type": "article",
+    "authors": ["H. Feng", "X. Wang", "Y. Duan", "J. Zhang", "X. Zhang"],
+    "title": "Applying blockchain technology to improve agri-food traceability: A review of development methods, benefits and challenges",
+    "journal": "Journal of Cleaner Production",
+    "volume": "260",
+    "pages": "121031",
+    "year": 2020
+  },
+  "kamilaris2019": {
+    "type": "article",
+    "authors": ["A. Kamilaris", "A. Fonts", "F. X. Prenafeta-Boldú"],
+    "title": "The rise of blockchain technology in agriculture and food supply chains",
+    "journal": "Trends in Food Science & Technology",
+    "volume": "91",
+    "pages": "640-652",
+    "year": 2019
+  },
+  "demestichas2020": {
+    "type": "article",
+    "authors": ["K. Demestichas", "N. Peppes", "T. Alexakis", "E. Adamopoulou"],
+    "title": "Blockchain in Agriculture Traceability Systems: A Review",
+    "journal": "Applied Sciences",
+    "volume": "10",
+    "number": "12",
+    "pages": "4113",
+    "year": 2020
+  },
+  "behnke2020": {
+    "type": "article",
+    "authors": ["K. Behnke", "M. Janssen"],
+    "title": "Boundary conditions for traceability in food supply chains using blockchain technology",
+    "journal": "International Journal of Information Management",
+    "volume": "52",
+    "pages": "101969",
+    "year": 2020
+  },
+  "caldarelli2020": {
+    "type": "article",
+    "authors": ["G. Caldarelli"],
+    "title": "Understanding the Blockchain Oracle Problem: A Call for Action",
+    "journal": "Information",
+    "volume": "11",
+    "number": "11",
+    "pages": "509",
+    "year": 2020
+  },
+  "caro2018": {
+    "type": "conference",
+    "authors": ["M. P. Caro", "M. S. Ali", "M. Vecchio", "R. Giaffreda"],
+    "title": "Blockchain-based traceability in Agri-Food supply chain management: A practical implementation",
+    "booktitle": "Proc. 2018 IoT Vertical and Topical Summit on Agriculture - Tuscany (IOT Tuscany)",
+    "pages": "1-4",
+    "year": 2018
+  },
+  "tian2016": {
+    "type": "conference",
+    "authors": ["F. Tian"],
+    "title": "An agri-food supply chain traceability system for China based on RFID & blockchain technology",
+    "booktitle": "Proc. 13th Int. Conf. on Service Systems and Service Management (ICSSSM)",
+    "pages": "1-6",
+    "year": 2016
+  },
+  "kamath2018": {
+    "type": "article",
+    "authors": ["R. Kamath"],
+    "title": "Food Traceability on Blockchain: Walmart's Pork and Mango Pilots with IBM",
+    "journal": "The Journal of the British Blockchain Association",
+    "volume": "1",
+    "number": "1",
+    "pages": "1-12",
+    "year": 2018
+  },
+  "nakamoto2008": {
+    "type": "online",
+    "authors": ["S. Nakamoto"],
+    "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+    "url": "https://bitcoin.org/bitcoin.pdf",
+    "year": 2008,
+    "accessed": "Nov. 23, 2026"
+  },
+  "buterin2014": {
+    "type": "online",
+    "authors": ["V. Buterin"],
+    "title": "Ethereum: A Next-Generation Smart Contract and Decentralized Application Platform",
+    "url": "https://ethereum.org/en/whitepaper/",
+    "year": 2014,
+    "accessed": "Nov. 23, 2026"
+  },
+  "androulaki2018": {
+    "type": "conference",
+    "authors": ["E. Androulaki", "A. Barger", "V. Bortnikov", "C. Cachin"],
+    "title": "Hyperledger Fabric: A distributed operating system for permissioned blockchains",
+    "booktitle": "Proc. 13th EuroSys Conf.",
+    "pages": "1-15",
+    "year": 2018
+  },
+  "benet2014": {
+    "type": "online",
+    "authors": ["J. Benet"],
+    "title": "IPFS - Content Addressed, Versioned, P2P File System",
+    "url": "https://arxiv.org/abs/1407.3561",
+    "year": 2014,
+    "accessed": "Nov. 23, 2026"
+  },
+  "gs1_epcis2022": {
+    "type": "online",
+    "authors": ["GS1"],
+    "title": "GS1 Global Traceability Standard and EPCIS 2.0 Standard",
+    "url": "https://www.gs1.org/standards/epcis",
+    "year": 2022,
+    "accessed": "Nov. 23, 2026"
+  },
+  "luat_attp2010": {
+    "type": "online",
+    "authors": ["Quốc hội nước CHXHCN Việt Nam"],
+    "title": "Luật An toàn thực phẩm số 55/2010/QH12",
+    "url": "https://vanban.chinhphu.vn/",
+    "year": 2010,
+    "accessed": "Nov. 23, 2026"
+  },
+  "qd100_2019": {
+    "type": "online",
+    "authors": ["Thủ tướng Chính phủ"],
+    "title": "Quyết định số 100/QĐ-TTg phê duyệt Đề án triển khai, áp dụng và quản lý hệ thống truy xuất nguồn gốc",
+    "url": "https://vanban.chinhphu.vn/",
+    "year": 2019,
+    "accessed": "Nov. 23, 2026"
+  },
+  "tt02_2024": {
+    "type": "online",
+    "authors": ["Bộ Khoa học và Công nghệ"],
+    "title": "Thông tư số 02/2024/TT-BKHCN quy định về quản lý truy xuất nguồn gốc sản phẩm, hàng hóa",
+    "url": "https://vanban.chinhphu.vn/",
+    "year": 2024,
+    "accessed": "Nov. 23, 2026"
+  },
+  "pham2020": {
+    "type": "article",
+    "authors": ["Phạm Hải Vũ"],
+    "title": "Ứng dụng blockchain vào truy xuất thông tin nông thực phẩm, cơ sở lý thuyết và triển vọng ứng dụng thực tiễn",
+    "journal": "Tạp chí Khoa học và Công nghệ Nông nghiệp Việt Nam",
+    "volume": "Số chuyên đề",
+    "pages": "77-86",
+    "year": 2020
+  },
+  "tapscott2018": {
+    "type": "book",
+    "authors": ["D. Tapscott", "A. Tapscott"],
+    "title": "Cuộc cách mạng Blockchain",
+    "address": "Hà Nội",
+    "publisher": "Nhà xuất bản Thông tin và Truyền thông",
+    "year": 2018
+  },
+  "marr2024": {
+    "type": "book",
+    "authors": ["B. Marr"],
+    "title": "25 xu hướng công nghệ định hình cuộc cách mạng công nghiệp 4.0",
+    "address": "Hà Nội",
+    "publisher": "Nhà xuất bản Thông tin và Truyền thông",
+    "year": 2024
+  },
+  "prashar2020": {
+    "type": "article",
+    "authors": ["D. Prashar", "N. Jha", "S. Jha", "Y. Lee", "G. P. Joshi"],
+    "title": "Blockchain-Based Traceability and Visibility for Agricultural Products: A Decentralized Way of Ensuring Food Safety in India",
+    "journal": "Sustainability",
+    "volume": "12",
+    "number": "8",
+    "pages": "3497",
+    "year": 2020
+  }
+}
