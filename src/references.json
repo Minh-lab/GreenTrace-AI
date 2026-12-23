@@ -106,6 +106,14 @@
     "pages": "1-15",
     "year": 2018
   },
+  "fabric_docs2025": {
+    "type": "online",
+    "authors": ["Hyperledger Foundation"],
+    "title": "Hyperledger Fabric 2.5 LTS Documentation",
+    "url": "https://hyperledger-fabric.readthedocs.io/en/release-2.5/",
+    "year": 2025,
+    "accessed": "Dec. 24, 2026"
+  },
   "benet2014": {
     "type": "online",
     "authors": ["J. Benet"],
@@ -180,5 +188,60 @@
     "number": "8",
     "pages": "3497",
     "year": 2020
+  },
+  "howard2019": {
+    "type": "conference",
+    "authors": ["A. Howard", "M. Sandler", "G. Chu", "L.-C. Chen", "B. Chen", "M. Tan", "W. Wang", "Y. Zhu", "R. Pang", "V. Vasudevan", "Q. V. Le", "H. Adam"],
+    "title": "Searching for MobileNetV3",
+    "booktitle": "Proc. IEEE/CVF Int. Conf. on Computer Vision (ICCV)",
+    "pages": "1314-1324",
+    "year": 2019
+  },
+  "selvaraju2017": {
+    "type": "conference",
+    "authors": ["R. R. Selvaraju", "M. Cogswell", "A. Das", "R. Vedantam", "D. Parikh", "D. Batra"],
+    "title": "Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization",
+    "booktitle": "Proc. IEEE Int. Conf. on Computer Vision (ICCV)",
+    "pages": "618-626",
+    "year": 2017
+  },
+  "gulzar2023": {
+    "type": "article",
+    "authors": ["Y. Gulzar"],
+    "title": "Fruit Image Classification Model Based on MobileNetV2 with Deep Transfer Learning Technique",
+    "journal": "Sustainability",
+    "volume": "15",
+    "number": "3",
+    "pages": "1906",
+    "year": 2023
+  },
+  "amin2023": {
+    "type": "article",
+    "authors": ["U. Amin", "M. I. Shahzad", "A. Shahzad", "M. Shahzad", "U. Khan", "Z. Mahmood"],
+    "title": "Automatic Fruits Freshness Classification Using CNN and Transfer Learning",
+    "journal": "Applied Sciences",
+    "volume": "13",
+    "number": "14",
+    "pages": "8087",
+    "year": 2023
+  },
+  "hassoun2023": {
+    "type": "article",
+    "authors": ["A. Hassoun", "S. Kamiloglu", "G. Garcia-Garcia", "C. Parra-López", "H. Trollman", "S. Jagtap", "R. M. Aadil", "T. Esatbeyoglu"],
+    "title": "Implementation of relevant fourth industrial revolution innovations across the supply chain of fruits and vegetables: A short update on Traceability 4.0",
+    "journal": "Food Chemistry",
+    "volume": "409",
+    "pages": "135303",
+    "year": 2023
+  },
+  "ellahi2024": {
+    "type": "article",
+    "authors": ["R. M. Ellahi", "L. C. Wood", "A. E.-D. A. Bekhit"],
+    "title": "Blockchain-Driven Food Supply Chains: A Systematic Review for Unexplored Opportunities",
+    "journal": "Applied Sciences",
+    "volume": "14",
+    "number": "19",
+    "pages": "8944",
+    "year": 2024
   }
 }

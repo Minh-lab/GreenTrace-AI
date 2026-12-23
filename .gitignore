@@ -1,0 +1,19 @@
+# Word temporary lock files
+~$*.docx
+~$*.doc
+
+# Node / Next.js / NestJS
+node_modules/
+.next/
+dist/
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

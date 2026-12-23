@@ -1,37 +1,49 @@
 # Tổng quan
 
+Chương này trình bày bối cảnh an toàn thực phẩm, các bất cập trong truy xuất nguồn gốc và phân loại chất lượng rau củ hiện nay, từ đó nêu lý do kết hợp công nghệ Blockchain và trí tuệ nhân tạo (Artificial Intelligence, AI). Phần tiếp theo làm rõ phương pháp thực hiện, mục tiêu, đối tượng, phạm vi và cấu trúc của bài báo cáo.
+
 ## Giới thiệu vấn đề
 
-An toàn thực phẩm đối với rau củ tươi luôn là mối quan tâm trực tiếp của người tiêu dùng và cơ quan quản lý. Khác với hàng hóa đóng gói lâu ngày, rau củ có thời gian bảo quản ngắn, dễ hư hỏng và trải qua nhiều khâu trung gian từ hộ nông dân, hợp tác xã (HTX), cơ sở sơ chế, vận chuyển đến điểm bán lẻ. Để bảo vệ sức khỏe cộng đồng, Luật An toàn thực phẩm số 55/2010/QH12 đã đặt ra nghĩa vụ truy xuất nguồn gốc khi xảy ra sự cố, đồng thời Quyết định số 100/QĐ-TTg và Thông tư số 02/2024/TT-BKHCN thúc đẩy áp dụng công nghệ số và mã phản hồi nhanh (Quick Response, QR) trong quản lý hàng hóa.
+An toàn thực phẩm và độ tươi ngon của rau củ tươi luôn là mối quan tâm trực tiếp của người tiêu dùng và cơ quan quản lý. Do thời gian bảo quản ngắn, dễ hư hỏng và phải đi qua nhiều khâu trung gian từ hợp tác xã (HTX), cơ sở sơ chế, vận chuyển đến điểm bán lẻ, việc kiểm soát nguồn gốc và chất lượng rau củ gặp nhiều khó khăn. Tại Việt Nam, Luật An toàn thực phẩm số 55/2010/QH12 đã quy định nghĩa vụ truy xuất nguồn gốc khi xảy ra sự cố, cùng với Quyết định số 100/QĐ-TTg và Thông tư số 02/2024/TT-BKHCN thúc đẩy áp dụng công nghệ số và mã phản hồi nhanh (Quick Response, QR) trong quản lý hàng hóa.
 
-Tuy nhiên, phần lớn chuỗi cung ứng rau củ quy mô vừa và nhỏ hiện nay vẫn quản lý thông tin bằng sổ giấy, bảng tính rời rạc hoặc cơ sở dữ liệu (CSDL) tập trung do một đơn vị tự vận hành. Cách làm này khiến dữ liệu giữa các khâu thiếu đồng bộ, dễ bị chỉnh sửa mà đối tác khác khó kiểm chứng, đồng thời việc lần theo chứng từ để tìm nguyên nhân khi có sự cố mất nhiều ngày. Hệ quả là người mua khó tin tưởng vào thông tin xuất xứ, còn các cơ sở sản xuất sạch gặp khó khăn trong việc chứng minh chất lượng sản phẩm.
+Trong thực tế, phần lớn chuỗi cung ứng rau củ quy mô vừa và nhỏ hiện tồn tại hai bất cập song song. Thứ nhất, thông tin nguồn gốc thường được ghi chép bằng sổ giấy, bảng tính rời rạc hoặc lưu trên cơ sở dữ liệu (CSDL) tập trung của một đơn vị duy nhất, khiến dữ liệu khó đồng bộ, dễ bị chỉnh sửa sau khi ghi và mất nhiều thời gian truy tìm khi xảy ra sự cố. Thứ hai, khâu phân loại chất lượng ngoại quan tại cơ sở sơ chế chủ yếu thực hiện thủ công bằng mắt thường, nên phụ thuộc nhiều vào cảm tính của từng nhân viên, thiếu tiêu chuẩn thống nhất và khó lưu lại bằng chứng khách quan cho các bên kiểm tra.
 
-Trong bối cảnh đó, công nghệ Blockchain được xem xét như một hướng tiếp cận tiềm năng nhờ khả năng lưu trữ phân tán, khó thay đổi dữ liệu sau khi ghi và cho phép nhiều bên cùng kiểm tra lịch sử lô hàng.
+Trước các hạn chế trên, việc kết hợp công nghệ Blockchain và AI mang lại hướng tiếp cận phù hợp. Cụ thể, Blockchain giúp xây dựng sổ cái phân tán khó bị chỉnh sửa giữa các tổ chức tham gia, trong khi mô hình thị giác máy tính hỗ trợ phân loại chất lượng ngoại quan rau củ từ hình ảnh và lưu kèm bằng chứng trực quan vào hồ sơ lô hàng. Tuy nhiên, cả hai công nghệ đều có giới hạn nhất định về độ tin cậy dữ liệu đầu vào nên cần được thiết kế gắn với cơ chế xác nhận chéo và hậu kiểm rõ ràng.
 
 ## Phương pháp nghiên cứu
 
-Để đạt được các mục tiêu đề ra, tôi kết hợp bốn phương pháp nghiên cứu sau:
+Để giải quyết bài toán đặt ra, tôi kết hợp bốn phương pháp sau:
 
-- **Nghiên cứu tài liệu:** Thu thập, đọc và tổng hợp các bài báo khoa học trong và ngoài nước, tài liệu kỹ thuật chính thức của các nền tảng công nghệ (Blockchain, Hyperledger Fabric, Ethereum, Hệ thống Tệp Liên hành tinh – InterPlanetary File System (IPFS), chuẩn GS1) cùng các văn bản pháp lý hiện hành về truy xuất nguồn gốc.
-- **Phân tích so sánh công nghệ:** Đối chiếu các loại mạng và nền tảng Blockchain dựa trên năm tiêu chí rõ ràng gồm mức độ tin cậy đa bên, chi phí vận hành, hiệu năng và độ trễ, khả năng bảo mật dữ liệu kinh doanh và mức độ phù hợp với quy mô chuỗi cung ứng nhỏ.
-- **Phân tích và thiết kế hệ thống mức khái niệm:** Xác định các tác nhân và yêu cầu nghiệp vụ, sau đó mô hình hóa giải pháp thông qua biểu đồ ca sử dụng (Use Case), sơ đồ kiến trúc năm lớp, sơ đồ mô hình thực thể liên kết (ERD), sơ đồ tuần tự (Sequence Diagram) và sơ đồ tổ chức mạng liên minh.
-- **Đánh giá định tính theo kịch bản và tiêu chí:** Xây dựng kịch bản minh họa vòng đời một lô rau cụ thể kèm tình huống thu hồi sự cố, đồng thời so sánh mô hình đề xuất với hệ thống truyền thống và đánh giá tính khả thi theo các nhóm tiêu chí về kỹ thuật, chi phí, pháp lý và mức độ chấp nhận của người dùng.
+- **Nghiên cứu tài liệu:** Tổng hợp các bài báo khoa học, tài liệu kỹ thuật chính thức của các nền tảng Blockchain, lưu trữ phân tán, thị giác máy tính và các văn bản pháp lý hiện hành về truy xuất nguồn gốc.
+- **Phân tích và thiết kế hệ thống:** Xác định các nhóm tác nhân, yêu cầu nghiệp vụ cốt lõi, kiến trúc tích hợp Blockchain và AI, mô hình dữ liệu và các quy tắc kiểm soát trên hợp đồng thông minh.
+- **Xây dựng hệ thống tham khảo:** Cài đặt ứng dụng web thử nghiệm tích hợp mạng Hyperledger Fabric, kho lưu trữ ngoài chuỗi và mô hình AI phân loại chất lượng rau củ nhằm kiểm chứng tính khả thi của mô hình thiết kế.
+- **Kiểm thử và đánh giá thực nghiệm:** Đánh giá độ chính xác của mô hình AI trên tập dữ liệu kiểm thử, kiểm tra các luồng nghiệp vụ chính, xác minh khả năng phát hiện chỉnh sửa dữ liệu và phân tích khách quan các giới hạn của giải pháp.
 
 ## Mục tiêu, đối tượng và phạm vi nghiên cứu
 
-Để giữ cho các phân tích bám sát bài toán thực tế và có căn cứ đối chiếu khi tổng kết, tôi xác định rõ bốn mục tiêu cụ thể cùng đối tượng và phạm vi giới hạn của đề tài.
+Để bảo đảm đề tài bám sát bài toán thực tế và có căn cứ đối chiếu khi tổng kết, tôi xác định bốn mục tiêu cùng đối tượng và phạm vi thực hiện như sau.
 
 ### Mục tiêu nghiên cứu
 
-Bài nghiên cứu hướng tới bốn mục tiêu cụ thể sau:
+Đề tài hướng tới bốn mục tiêu cụ thể:
 
-- **Hệ thống hóa** cơ sở lý thuyết về truy xuất nguồn gốc rau củ, công nghệ Blockchain và các công nghệ bổ trợ gồm lưu trữ ngoài chuỗi (IPFS), mã QR và Internet vạn vật (Internet of Things, IoT).
-- **Khảo sát và phân tích** các nền tảng Blockchain tiêu biểu cùng các công trình nghiên cứu liên quan nhằm làm rõ ưu điểm, hạn chế và yêu cầu cần giải quyết đối với chuỗi cung ứng rau củ quy mô vừa và nhỏ.
-- **Phân tích yêu cầu và đề xuất** mô hình giải pháp ở mức thiết kế khái niệm, bao gồm kiến trúc năm lớp, mô hình dữ liệu kết hợp on-chain và off-chain, các hàm hợp đồng thông minh, luồng nghiệp vụ chính và cách tổ chức mạng liên minh phù hợp quy mô nhỏ.
-- **Đánh giá** khả năng vận hành của mô hình đề xuất thông qua kịch bản minh họa lô rau cụ thể, so sánh với phương thức truyền thống và phân tích khách quan tính khả thi, giới hạn cũng như các rào cản triển khai thực tế.
+- **Hệ thống hóa** cơ sở lý thuyết về truy xuất nguồn gốc rau củ, công nghệ Blockchain, lưu trữ ngoài chuỗi và ứng dụng AI thị giác máy tính trong phân loại chất lượng nông sản.
+- **Phân tích yêu cầu và thiết kế** kiến trúc hệ thống kết hợp Blockchain và AI cho chuỗi cung ứng rau củ quy mô vừa và nhỏ, bao gồm mô hình ba tổ chức, cấu trúc dữ liệu, quy tắc hợp đồng thông minh và luồng nghiệp vụ cốt lõi.
+- **Xây dựng ứng dụng web tham khảo** tích hợp mạng Hyperledger Fabric, lưu trữ ngoài chuỗi và mô hình AI phân loại chất lượng rau củ nhằm minh họa và kiểm chứng khả năng vận hành của thiết kế đề xuất.
+- **Kiểm thử và đánh giá** chất lượng mô hình AI, mức độ đáp ứng nghiệp vụ, khả năng kiểm chứng toàn vẹn dữ liệu và làm rõ các giới hạn thực tế của giải pháp.
 
 ### Đối tượng và phạm vi nghiên cứu
 
-- **Đối tượng nghiên cứu:** Chuỗi cung ứng rau củ tươi quy mô vừa và nhỏ cùng sáu nhóm tác nhân tham gia gồm hộ nông dân hoặc HTX, cơ sở sơ chế và đóng gói, đơn vị vận chuyển, cửa hàng phân phối bán lẻ, cơ quan kiểm định quản lý và người tiêu dùng.
-- **Trong phạm vi nghiên cứu:** Tập trung vào nhóm sản phẩm rau củ tươi (chọn lô rau cải ngọt sản xuất theo quy trình VietGAP làm ví dụ minh họa xuyên suốt), phân tích yêu cầu, thiết kế kiến trúc khái niệm, mô hình dữ liệu, luồng nghiệp vụ, lựa chọn công nghệ và đánh giá định tính theo kịch bản.
-- **Ngoài phạm vi nghiên cứu:** Không phát triển phần mềm thương mại hoàn chỉnh, không triển khai chạy thật và kiểm thử hiệu năng diện rộng, không thiết kế phần cứng cảm biến IoT chuyên dụng (chỉ xét ở mức giao diện mở rộng khái niệm), không phân tích thị trường tiền mã hóa và không mở rộng sang nhóm thịt, thủy sản hay thực phẩm chế biến công nghiệp.
+- **Đối tượng nghiên cứu:** Quy trình truy xuất nguồn gốc và phân loại chất lượng ngoại quan trong chuỗi cung ứng rau củ quy mô vừa và nhỏ, gồm bốn nhóm tác nhân: hợp tác xã sản xuất, đơn vị sơ chế – đóng gói – phân phối, cơ quan kiểm định và người tiêu dùng.
+- **Trong phạm vi nghiên cứu:** Tập trung vào nhóm sản phẩm rau củ tươi và các chức năng cốt lõi gồm quản lý lô hàng, bàn giao hai bên trên Blockchain, phân loại chất lượng ngoại quan bằng ảnh với AI, phát hành mã QR, gắn chứng nhận an toàn, thu hồi sự cố và tra cứu công khai có đối chiếu toàn vẹn dữ liệu.
+- **Ngoài phạm vi nghiên cứu:** Không triển khai thương mại diện rộng, không thiết kế phần cứng cảm biến Internet vạn vật (IoT) chuyên dụng, không phát hiện dư lượng hóa chất hay vi sinh bên trong sản phẩm bằng hình ảnh và không mở rộng sang thịt, thủy sản hay thực phẩm chế biến sâu.
+
+## Cấu trúc bài nghiên cứu
+
+Nội dung báo cáo được tổ chức thành năm chương:
+
+- **Chương 1. Tổng quan:** Trình bày bối cảnh, vấn đề cần giải quyết, phương pháp thực hiện, mục tiêu, đối tượng, phạm vi và cấu trúc của báo cáo.
+- **Chương 2. Cơ sở lý thuyết:** Hệ thống hóa kiến thức về truy xuất nguồn gốc rau củ, công nghệ Blockchain, lưu trữ ngoài chuỗi, trí tuệ nhân tạo trong phân loại chất lượng rau củ và tổng quan các công trình nghiên cứu liên quan.
+- **Chương 3. Phương pháp thực hiện:** Phân tích yêu cầu, thiết kế kiến trúc hệ thống tích hợp Blockchain và AI, mô hình mạng ba tổ chức, cấu trúc dữ liệu, quy tắc hợp đồng thông minh, luồng nghiệp vụ và cơ sở lựa chọn công nghệ.
+- **Chương 4. Triển khai, đánh giá và thảo luận:** Trình bày quá trình cài đặt hệ thống tham khảo, kết quả huấn luyện mô hình AI, kết quả kiểm thử các kịch bản nghiệp vụ và bảo mật, kèm so sánh và thảo luận các giới hạn còn tồn tại.
+- **Chương 5. Kết luận:** Tổng kết các kết quả đạt được đối chiếu với mục tiêu ban đầu, chỉ ra ưu điểm, hạn chế và đề xuất hướng phát triển tiếp theo.
