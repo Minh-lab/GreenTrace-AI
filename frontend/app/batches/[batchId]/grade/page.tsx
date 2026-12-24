@@ -99,7 +99,7 @@ export default function GradePage() {
               >
                 <Entry
                   name="finalGrade"
-                  label="Hạng chốt cuối"
+                  label="Kết quả xác nhận"
                   options={grades}
                   defaultValue={preview.aiGrade}
                   change={setFinal}
@@ -107,7 +107,7 @@ export default function GradePage() {
                 {required && (
                   <Entry
                     name="overrideReason"
-                    label="Lý do ghi đè / rà soát (bắt buộc)"
+                    label="Lý do điều chỉnh / rà soát (bắt buộc)"
                     required={false}
                   />
                 )}

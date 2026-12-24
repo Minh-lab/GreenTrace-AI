@@ -4,16 +4,19 @@ Dùng Node 22, pnpm 10, Backend đã khởi động theo `../backend/API.md`, Ed
 
 ```sh
 export PATH="/c/Users/minhl/AppData/Local/GreenTrace/tools/node_modules/node-win-x64/bin:/c/Users/minhl/AppData/Local/GreenTrace/tools/node_modules/.bin:$PATH"
-pnpm.cmd install --frozen-lockfile
+pnpm.cmd install --frozen-lockfile --config.node-linker=hoisted
+export NEXT_PUBLIC_WEB_ORIGIN=http://localhost:3001
 pnpm.cmd build
-pnpm.cmd start
+pnpm.cmd start -p 3001
 ```
 
-Mở http://localhost:3000/login hoặc http://localhost:3000/trace/RC-COOP01-20261115-01. Nút chọn tài khoản điền thông tin, bấm Đăng nhập để xác thực. Token nằm trong sessionStorage của thẻ. Danh sách lọc sẵn `RC-` để không lẫn dữ liệu thử nghiệm: xóa từ khóa để xem tất cả lô thuộc quyền. Bên sơ chế có thể thử nhận trực tiếp theo mã kể cả khi mã không có trong danh sách. Với lô dưa chuột dùng `dua-tuoi.jpg`. QR chứa localhost nên mở trên máy chạy dịch vụ.
+Mở http://localhost:3001/login hoặc http://localhost:3001/trace/RC-COOP01-20261115-01. Nút chọn tài khoản điền thông tin, bấm Đăng nhập để xác thực. Token nằm trong sessionStorage của thẻ. Sau khi đăng nhập, `/batches/overview` hiển thị chỉ số theo vai trò. Danh sách mặc định hiển thị tất cả lô thuộc quyền; nhập `RC-` để chỉ tìm mã chứa chuỗi này. Bên sơ chế có thể thử nhận trực tiếp theo mã kể cả khi mã không có trong danh sách. Với lô dưa chuột dùng `dua-tuoi.jpg`. QR chứa localhost nên mở trên máy chạy dịch vụ.
 
 ## Kiểm thử
 
-Từ cửa sổ thứ hai với cùng PATH, `pnpm.cmd test` chạy Playwright Edge; có thể dùng `CHANNEL=chromium pnpm.cmd test` nếu Chromium của Playwright đã cài. Chỉ chạy với môi trường demo đã seed, lô `-02` còn chờ bàn giao. Không chạy đồng thời các bài thử khác sửa lô `-01`. Bài thử ghi ba lô thật `E2E-UI-...` vĩnh viễn trên Fabric, thử sai đơn vị trên `-02` nhưng chỉ nhận đúng trên lô mới. Thử sửa và khôi phục `-01` qua script backend trong `finally`; nếu buộc dừng tiến trình giữa hai bước, chạy `pnpm.cmd --dir ../backend demo:restore` rồi kiểm tra lại trạng thái xanh. Ảnh ghi vào `../specs/artifacts/screenshots/`.
+Với Docker Compose, chạy `docker compose up -d --build frontend` từ gốc dự án thay cho `pnpm.cmd start`. Không chạy hai frontend trên cùng cổng.
+
+`node tests/overview.mjs` đối chiếu giao diện ba vai trò với API, không ghi lô. Từ cửa sổ thứ hai với cùng PATH, `pnpm.cmd test` chạy Playwright Edge; có thể dùng `CHANNEL=chromium pnpm.cmd test` nếu Chromium của Playwright đã cài. Chỉ chạy với môi trường demo đã seed, lô `-02` còn chờ bàn giao. Không chạy đồng thời các bài thử khác sửa lô `-01`. Bài thử ghi ba lô thật `E2E-UI-...` vĩnh viễn trên Fabric, thử sai đơn vị trên `-02` nhưng chỉ nhận đúng trên lô mới. Thử sửa và khôi phục `-01` qua script backend trong `finally`; nếu buộc dừng tiến trình giữa hai bước, chạy `pnpm.cmd --dir ../backend demo:restore` rồi kiểm tra lại trạng thái xanh. Ảnh kiểm thử toàn luồng mặc định ghi vào `../specs/artifacts/screenshots/`. Đặt `SCREENSHOT_DIR=./node_modules/.ui-proof/` để lưu riêng cả hai bộ ảnh trong frontend.
 
 ## Nguồn giao diện
 

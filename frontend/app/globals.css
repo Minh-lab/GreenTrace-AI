@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+:root {
+  --chart-1: #147648;
+  --chart-2: #2b8a5b;
+  --chart-3: #d97706;
+  --chart-4: #bc2020;
+  --chart-5: #64748b;
+}
 @theme inline {
+  --color-chart-1: #147648;
+  --color-chart-2: #2b8a5b;
+  --color-chart-3: #d97706;
+  --color-chart-4: #bc2020;
+  --color-chart-5: #64748b;
   --font-sans: "Be Vietnam Pro", sans-serif;
   --color-background: white;
   --color-foreground: #18231d;

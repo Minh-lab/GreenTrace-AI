@@ -3,6 +3,18 @@ import { useEffect, useState, ReactNode } from "react";
 import { api } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+export const unitNames: Record<string, string> = {
+  COOP_01: "HTX Rau An Toàn Đông Anh",
+  SOCHE_A: "Cơ sở Sơ chế & Đóng gói A",
+  SOCHE_B: "Cơ sở Sơ chế & Đóng gói B",
+  REG_01: "Chi cục Kiểm định Chất lượng",
+};
+export const publicGrades: Record<string, string> = {
+  LOAI_1: "Tốt",
+  LOAI_2: "Trung bình",
+  LOAI_BO: "Hỏng (Không đạt)",
+};
+export const flagLabel = "Cần hậu kiểm (Đã nâng hạng)";
 export const veg: Record<string, string> = {
     tomato: "Cà chua",
     cucumber: "Dưa chuột",
@@ -10,9 +22,9 @@ export const veg: Record<string, string> = {
     capsicum: "Ớt chuông",
   },
   grades: Record<string, string> = {
-    LOAI_1: "Loại 1",
-    LOAI_2: "Loại 2",
-    LOAI_BO: "Loại bỏ",
+    LOAI_1: "Tốt (Loại 1)",
+    LOAI_2: "Trung bình (Loại 2)",
+    LOAI_BO: "Hỏng (Loại bỏ)",
   },
   states: Record<string, string> = {
     CULTIVATING: "Đang canh tác",
@@ -38,6 +50,7 @@ export type Grade = {
 };
 export type Batch = {
   batchId: string;
+  coopUnitId: string;
   status: string;
   vegetableType: string;
   originLocation: string;
@@ -140,7 +153,12 @@ export function Status({ b }: { b: Batch }) {
 }
 export function Flag() {
   return (
-    <Badge className="bg-orange-100 text-orange-900">OVERRIDE_FLAGGED</Badge>
+    <Badge
+      data-testid="override-flagged"
+      className="bg-orange-100 text-orange-900"
+    >
+      {flagLabel}
+    </Badge>
   );
 }
 export function Loading({ error }: { error?: string }) {

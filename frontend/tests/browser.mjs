@@ -17,6 +17,16 @@ p.on("pageerror", (e) => {
   errors.push(e.message);
   console.error(e.message);
 });
+const rejected = [],
+  networkErrors = [];
+p.on("console", (msg) => {
+  if (msg.type() !== "error") return;
+  const status = msg
+    .text()
+    .match(/^Failed to load resource: .*status of (\d+)/);
+  if (status) networkErrors.push(`${msg.location().url}:${status[1]}`);
+  else errors.push(msg.text());
+});
 p.setDefaultTimeout(60000);
 p.setDefaultNavigationTimeout(60000);
 let previewCam;
@@ -54,12 +64,71 @@ const click = (name) => p.getByRole("button", { name, exact: true }).click(),
     await go("/login");
     await click(user);
     await click("Đăng nhập");
-    await p.waitForURL("**/batches");
+    await p.waitForURL("**/batches/overview", { timeout: 10000 });
+    await see("Bảng điều khiển");
+    await p.locator("[data-chart] svg.recharts-surface").nth(1).waitFor();
+    assert.equal(await p.locator("[data-sidebar=group-label]").count(), 3);
+    if (user === "COOP_01") await shot("02-dashboard");
+    await p.locator('[data-sidebar=menu-button][href="/batches"]').click();
+    assert.equal(await p.getByLabel("Tìm mã lô").inputValue(), "");
     await see("Quản lý lô rau");
   };
 try {
+  await go("/trace");
+  await see("Tra cứu theo mã lô");
+  await shot("trace-search");
+  await p.getByLabel("Mã lô", { exact: true }).fill(seed + "1");
+  await click("Tra cứu");
+  await p.waitForURL("**/trace/" + seed + "1");
+  for (const n of ["1", "5"]) {
+    await go("/trace/" + seed + n);
+    await see(n === "1" ? "Thông tin đã xác thực" : "CẢNH BÁO THU HỒI");
+    for (const [width, height] of [
+      [1440, 980],
+      [390, 844],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await shot(`trace-${n}-${width}`);
+      const text = await p.locator("body").innerText();
+      assert.doesNotMatch(
+        text,
+        /SHA-256|IPFS|Transaction ID|Grad-CAM|Cần hậu kiểm (Đã nâng hạng)|SOCHE_A|COOP_01|REG_01/,
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      for (const el of [
+        p.getByAltText("Ảnh sản phẩm"),
+        p.getByText("Độ tươi tốt:", { exact: false }).first(),
+        p.getByText("Chứng nhận an toàn thực phẩm", { exact: true }),
+      ]) {
+        const rect = await el.boundingBox();
+        assert(
+          rect && rect.y + rect.height <= height,
+          `${n}/${width} ${JSON.stringify(rect)}`,
+        );
+      }
+    }
+    await click("Vùng AI kiểm tra");
+    await p.getByAltText("Vùng AI kiểm tra").evaluate((img) => img.decode());
+    await click("Ảnh sản phẩm");
+    await p.locator("details summary").click();
+    await see("Transaction ID");
+    await see("SHA-256");
+    await see("IPFS");
+    await p.setViewportSize({ width: 1440, height: 980 });
+  }
+  await go("/trace");
+  await p.locator("input[type=file]").setInputFiles(images + "dua-tuoi.jpg");
+  await see("Không nhận diện được mã QR");
+  await click("Quét bằng camera");
+  await click("Bật camera quét mã");
+  await p.getByRole("alert").or(p.locator("video")).first().waitFor();
+  await click("Tải ảnh tem QR");
   await go("/login");
-  await see("SOCHE_B");
+  await see("Sơ chế & Đóng gói B");
   await p.waitForLoadState("networkidle");
   await shot("01-login");
   await login("COOP_01");
@@ -69,7 +138,7 @@ try {
   await shot("02-batches");
   await p.getByRole("link", { name: seed + "2" }).click();
   await see("200 kg");
-  await see("SOCHE_A");
+  await see("Cơ sở Sơ chế & Đóng gói A");
   await shot("03-detail");
   const batch = "E2E-UI-" + Date.now(),
     id = batch + "-C",
@@ -97,6 +166,7 @@ try {
       );
       await click(name);
       const res = await done;
+      if (status >= 400) rejected.push(`${res.url()}:${status}`);
       if (res.status() !== status) assert.fail(await res.text());
       console.log(res.status(), res.url());
       if (res.url().endsWith("ai-preview") && res.ok()) return res.json();
@@ -129,7 +199,7 @@ try {
     });
     await send("Đề nghị bàn giao");
     await see("200 kg");
-    await see("SOCHE_A");
+    await see("Cơ sở Sơ chế & Đóng gói A");
   }
   await login("SOCHE_B");
   await see("Không có lô phù hợp");
@@ -140,6 +210,36 @@ try {
   }
   await shot("blocked-handover");
   await login("SOCHE_A");
+  async function roundtrip(code) {
+    await detail(code);
+    await p.locator("#label svg").waitFor();
+    const png = PNG.sync.read(await p.locator("#label svg").screenshot());
+    assert.equal(
+      jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data,
+      base + "/trace/" + code,
+    );
+    const files = [];
+    for (const [button, ext] of [
+      ["Tải mã QR", "svg"],
+      ["Tải ảnh PNG", "png"],
+    ]) {
+      const pending = p.waitForEvent("download");
+      await click(button);
+      const file = await pending;
+      assert.equal(file.suggestedFilename(), code + "." + ext);
+      const path = out + file.suggestedFilename();
+      await file.saveAs(path);
+      files.push(path);
+    }
+    for (const file of files) {
+      await go("/trace");
+      await p.locator("input[type=file]").setInputFiles(file);
+      await p.waitForURL("**/trace/" + code, { timeout: 12000 });
+      await see("Thông tin đã xác thực");
+      console.log("QR upload OK", file);
+    }
+  }
+  await roundtrip(seed + "1");
   await absent("Tạo lô mới");
   await detail(id);
   await send("Xác nhận nhận hàng");
@@ -164,7 +264,8 @@ try {
     await file(filename);
     const preview = await send("Phân tích ảnh");
     assert.equal(preview.aiGrade, expected);
-    if (batchId === id) previewCam = Buffer.from(preview.gradcamPngBase64, "base64");
+    if (batchId === id)
+      previewCam = Buffer.from(preview.gradcamPngBase64, "base64");
     await see("Chốt hạng");
     await shot(
       batchId === id
@@ -182,7 +283,7 @@ try {
       });
     }
     await send("Chốt hạng");
-    if (batchId === upgrade) await see("OVERRIDE_FLAGGED");
+    if (batchId === upgrade) await see("Cần hậu kiểm (Đã nâng hạng)");
     await p.waitForURL("**/batches/" + batchId);
     if (batchId === bad) {
       await see("Đã loại bỏ");
@@ -220,7 +321,19 @@ try {
     .or(p.locator("[data-slot=badge]").filter({ hasText: "Đang bày bán" }))
     .first()
     .waitFor();
+  await roundtrip(id);
   await login("REG_01");
+  await detail(seed + "4");
+  await loc("certType").waitFor();
+  await shot("cert-select");
+  assert.deepEqual(
+    await loc("certType").evaluate((el) => [
+      getComputedStyle(el).appearance,
+      getComputedStyle(el).backgroundImage,
+      el.parentElement.querySelectorAll("svg").length,
+    ]),
+    ["none", "none", 1],
+  );
   await detail(id);
   await see("Gắn chứng nhận");
   await absent("Xác nhận nhận hàng");
@@ -234,7 +347,7 @@ try {
   await send("Gắn chứng nhận");
   await see("VG-" + batch);
   await go(decoded.data);
-  await see("Hợp lệ");
+  await see("Thông tin đã xác thực · Chưa bị chỉnh sửa");
   await see("VG-" + batch);
   await go("/batches");
   await see(seed + "3");
@@ -243,8 +356,9 @@ try {
     p.getByRole("dialog").getByText(text, { exact: true }).last().click();
   await choose("Cảnh báo");
   await choose("là");
-  await choose("OVERRIDE_FLAGGED");
-  await see("1 lô");
+  await choose("Cần hậu kiểm (Đã nâng hạng)");
+  await p.getByLabel("Tìm mã lô").fill("RC-");
+  await p.getByText("1 lô", { exact: true }).waitFor();
   await p.getByRole("dialog").waitFor({ state: "hidden" });
   await see(seed + "4");
   await shot("flag-filter");
@@ -255,38 +369,42 @@ try {
   await fill({ reason: "Kết quả kiểm nghiệm không đạt – diễn tập thu hồi" });
   await file("bien-ban-thu-hoi-mau.pdf", 1);
   await send("Kích hoạt thu hồi");
-  await see("LÔ HÀNG ĐANG THU HỒI");
+  await see("CẢNH BÁO THU HỒI · Không sử dụng sản phẩm này");
   await absent("Gắn chứng nhận");
   await trace(upgrade);
   await see("Kết quả kiểm nghiệm không đạt");
   await login("SOCHE_A");
   await detail(upgrade);
-  await see("LÔ HÀNG ĐANG THU HỒI");
+  await see("CẢNH BÁO THU HỒI · Không sử dụng sản phẩm này");
   await absent("Đóng gói");
   await click("Đăng xuất");
   await p.waitForURL("**/login");
   await go("/batches");
   await p.waitForURL("**/login");
   await trace(seed + "1");
-  await see("Hợp lệ");
+  await see("Thông tin đã xác thực · Chưa bị chỉnh sửa");
   await shot("05-trace-green");
   await trace(seed + "5");
-  await see("LÔ HÀNG ĐANG THU HỒI");
+  await see("CẢNH BÁO THU HỒI · Không sử dụng sản phẩm này");
   await shot("07-trace-red");
   const demo = (action) =>
-    execFileSync("docker", ["compose", "exec", "-T", "backend", "pnpm", "demo:" + action], {
-      stdio: "inherit",
-    });
+    execFileSync(
+      "docker",
+      ["compose", "exec", "-T", "backend", "pnpm", "demo:" + action],
+      {
+        stdio: "inherit",
+      },
+    );
   try {
     demo("tamper");
     await trace(seed + "1");
-    await see("Lệch mã băm SHA-256");
+    await see("Cảnh báo: Hồ sơ có dấu hiệu bị chỉnh sửa");
     await shot("06-trace-orange");
   } finally {
     demo("restore");
   }
   await trace(seed + "1");
-  await see("Hợp lệ");
+  await see("Thông tin đã xác thực · Chưa bị chỉnh sửa");
   console.log("TC-08 restored");
   const live = async (id) => {
     const r = await fetch("http://127.0.0.1:4000/api/public/trace/" + id);
@@ -311,7 +429,12 @@ try {
         return Array.from(new Uint8Array(await response.arrayBuffer()));
       }, url),
     );
-    assert(bytes.equals(path === "Grad-CAM" ? previewCam : fs.readFileSync(images + path)), path);
+    assert(
+      bytes.equals(
+        path === "Grad-CAM" ? previewCam : fs.readFileSync(images + path),
+      ),
+      path,
+    );
     console.log("TC-11", url, bytes.length);
   }
   const peers = ["cooporg", "supplyorg", "regulatororg"].map((org, i) =>
@@ -353,6 +476,7 @@ try {
     assert(fs.statSync("../specs/artifacts/" + name).size > 0);
   for (const name of [
     "01-login",
+    "02-dashboard",
     "02-batches",
     "03-detail",
     "04-grade",
@@ -364,8 +488,19 @@ try {
     assert.equal(pic.width, 1440);
     console.log("TC-12", name, pic.width, pic.height);
   }
-  console.log("PASS", browser.version(), batch);
+  for (const failure of networkErrors) {
+    const i = rejected.indexOf(failure);
+    if (i < 0) errors.push(failure);
+    else rejected.splice(i, 1);
+  }
   assert.deepEqual(errors, []);
+  console.log(
+    "PASS",
+    browser.version(),
+    batch,
+    "unexpected errors:",
+    errors.length,
+  );
 } catch (e) {
   console.error(p.url(), (await p.locator("body").innerText()).slice(0, 850));
   throw e;

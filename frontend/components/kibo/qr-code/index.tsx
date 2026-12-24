@@ -1,6 +1,5 @@
 "use client";
 
-import { formatHex, oklch } from "culori";
 import QR from "qrcode";
 import { type HTMLAttributes, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -12,67 +11,38 @@ export type QRCodeProps = HTMLAttributes<HTMLDivElement> & {
   robustness?: "L" | "M" | "Q" | "H";
 };
 
-const oklchRegex = /oklch\(([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\)/;
-
-const getOklch = (color: string, fallback: [number, number, number]) => {
-  const oklchMatch = color.match(oklchRegex);
-
-  if (!oklchMatch) {
-    return { l: fallback[0], c: fallback[1], h: fallback[2] };
-  }
-
-  return {
-    l: Number.parseFloat(oklchMatch[1]),
-    c: Number.parseFloat(oklchMatch[2]),
-    h: Number.parseFloat(oklchMatch[3]),
-  };
-};
-
+export const qrOptions = {
+  color: { dark: "#18231d", light: "#ffffff" },
+  margin: 4,
+  scale: 12,
+  errorCorrectionLevel: "M",
+} as const;
 export const QRCode = ({
   data,
-  foreground,
-  background,
+  foreground = qrOptions.color.dark,
+  background = qrOptions.color.light,
   robustness = "M",
   className,
   ...props
 }: QRCodeProps) => {
-  const [svg, setSVG] = useState<string | null>(null);
-
+  const [svg, setSVG] = useState("");
   useEffect(() => {
-    const generateQR = async () => {
-      try {
-        const styles = getComputedStyle(document.documentElement);
-        const foregroundColor =
-          foreground ?? styles.getPropertyValue("--foreground");
-        const backgroundColor =
-          background ?? styles.getPropertyValue("--background");
-
-        const foregroundOklch = getOklch(
-          foregroundColor,
-          [0.21, 0.006, 285.885]
-        );
-        const backgroundOklch = getOklch(backgroundColor, [0.985, 0, 0]);
-
-        const newSvg = await QR.toString(data, {
-          type: "svg",
-          color: {
-            dark: formatHex(oklch({ mode: "oklch", ...foregroundOklch })),
-            light: formatHex(oklch({ mode: "oklch", ...backgroundOklch })),
-          },
-          width: 200,
-          errorCorrectionLevel: robustness,
-          margin: 4,
-        });
-
-        setSVG(newSvg);
-      } catch (err) {
-        console.error(err);
-      }
+    let live = true;
+    const size = QR.create(data, { errorCorrectionLevel: robustness }).modules
+      .size;
+    QR.toString(data, {
+      ...qrOptions,
+      type: "svg",
+      color: { dark: foreground, light: background },
+      errorCorrectionLevel: robustness,
+      width: (size + 2 * qrOptions.margin) * qrOptions.scale,
+    }).then((value) => {
+      if (live) setSVG(value);
+    });
+    return () => {
+      live = false;
     };
-
-    generateQR();
   }, [data, foreground, background, robustness]);
-
   if (!svg) {
     return null;
   }

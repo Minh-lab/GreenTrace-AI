@@ -1,10 +1,12 @@
 "use client";
+import { serviceOrigin } from "@/lib/api";
+import { Card } from "./ui/card";
 import { useParams } from "next/navigation";
 import {
   Batch,
   states,
   veg,
-  grades,
+  unitNames,
   Flag,
   Status,
   Panel,
@@ -44,7 +46,7 @@ const labels: Record<string, string> = {
   CREATE: "Khởi tạo lô",
   HARVEST: "Thu hoạch",
   HANDOVER: "Bàn giao",
-  QUALITY_GRADE: "Phân loại ngoại quan",
+  QUALITY_GRADE: "Kiểm tra chất lượng",
   PACK: "Đóng gói",
   SHIP_RETAIL: "Vận chuyển & bày bán",
   CERTIFICATE: "Cấp chứng nhận",
@@ -56,10 +58,10 @@ function Steps({ b }: { b: Batch }) {
   if (b.status === "RECALLED") return null;
   return (
     <Stepper
-      className="overflow-x-auto py-2"
+      className="min-w-0 max-w-full overflow-x-auto py-2"
       value={steps.indexOf(b.status) + 1}
     >
-      <StepperNav>
+      <StepperNav className="min-w-max">
         {steps.map((s, i) => (
           <StepperItem
             className="flex items-center gap-2 last:flex-none"
@@ -70,7 +72,9 @@ function Steps({ b }: { b: Batch }) {
             <StepperTitle className="whitespace-nowrap">
               {states[s]}
             </StepperTitle>
-            {i < steps.length - 1 && <StepperSeparator />}
+            {i < steps.length - 1 && (
+              <StepperSeparator className="data-[state=completed]:bg-primary" />
+            )}
           </StepperItem>
         ))}
       </StepperNav>
@@ -95,25 +99,18 @@ function Journey({ b }: { b: Batch }) {
                 </TimelineDate>
                 <TimelineTitle>
                   {e.accepted === false ? "Từ chối nhận" : labels[e.eventType]}{" "}
-                  · {e.unitId}
+                  · {unitNames[e.unitId]}
                 </TimelineTitle>
               </TimelineHeader>
               <TimelineContent>
                 {e.reason || e.certNumber}
                 {e.eventType === "HARVEST" &&
-                  `${e.harvestDate} · ${b.harvestWeightKg} kg → ${b.targetUnitId}`}
+                  `${e.harvestDate} · ${b.harvestWeightKg} kg → ${unitNames[b.targetUnitId!]}`}
                 {e.eventType === "PACK" &&
                   `${b.packageCount} × ${b.weightPerPackageKg} kg = ${b.packedWeightKg} kg`}
                 {info?.retailLocation &&
                   `${info.retailLocation} · ${info.temperatureC} °C · ${info.durationHours} giờ`}
                 {info?.notes}
-                <details className="text-xs mt-1">
-                  <summary>Transaction ID</summary>
-                  <code className="break-all">{e.txId}</code>
-                  {e.eventHash && (
-                    <p className="break-all">SHA-256: {e.eventHash}</p>
-                  )}
-                </details>
               </TimelineContent>
             </TimelineItem>
           );
@@ -131,8 +128,8 @@ export function RecordView({ publicView = false }: { publicView?: boolean }) {
   return (
     <>
       <Banner b={b} />
-      <div className="flex items-center flex-wrap gap-3">
-        <h1 className="break-all">
+      <div className="flex min-w-0 items-center flex-wrap gap-1.5 lg:gap-3">
+        <h1 className="min-w-0 break-all text-base sm:text-2xl">
           {veg[b.vegetableType]} · {b.batchId}
         </h1>
         <Status b={b} />
@@ -143,23 +140,25 @@ export function RecordView({ publicView = false }: { publicView?: boolean }) {
           </Button>
         )}
       </div>
-      <p>
-        {b.originLocation} · {b.currentOwnerUnitId}
+      <p className="text-xs sm:text-sm">
+        {unitNames[b.coopUnitId]} · {b.originLocation}
       </p>
       {!publicView && <Steps b={b} />}
       {!publicView && <Actions b={b} />}
-      <Dossier b={b} />
+      <Dossier key={b.batchId} publicView={publicView} b={b} />
     </>
   );
 }
 
 const ipfs = (cid: string) =>
-  "http://localhost:8080/ipfs/" + encodeURIComponent(cid);
+  serviceOrigin(8080) + "/ipfs/" + encodeURIComponent(cid);
 function Banner({ b }: { b: Batch }) {
   return b.status === "RECALLED" ? (
-    <Alert className="bg-red-50 border-red-300 text-red-900">
+    <Alert className="max-sm:px-2 max-sm:py-2 max-sm:text-xs max-sm:[&_[data-slot=alert-description]]:text-xs bg-red-50 border-red-300 text-red-900">
       <ShieldX />
-      <AlertTitle>LÔ HÀNG ĐANG THU HỒI</AlertTitle>
+      <AlertTitle className="line-clamp-none font-semibold">
+        CẢNH BÁO THU HỒI · Không sử dụng sản phẩm này
+      </AlertTitle>
       <AlertDescription className="text-red-900">
         {b.recall?.reason}
         {b.recall && (
@@ -169,37 +168,166 @@ function Banner({ b }: { b: Batch }) {
             rel="noreferrer"
             href={ipfs(b.recall.reportCid)}
           >
-            Biên bản thu hồi · IPFS
+            Xem biên bản thu hồi
           </a>
         )}
       </AlertDescription>
     </Alert>
   ) : b.integrityStatus !== "VALID" ? (
-    <Alert className="bg-orange-50 border-orange-300 text-orange-900">
+    <Alert className="max-sm:px-2 max-sm:py-2 max-sm:text-xs max-sm:[&_[data-slot=alert-description]]:text-xs bg-orange-50 border-orange-300 text-orange-900">
       <ShieldAlert />
-      <AlertTitle>
-        Dữ liệu ngoài chuỗi bị chỉnh sửa — Lệch mã băm SHA-256
+      <AlertTitle className="line-clamp-none font-semibold">
+        Cảnh báo: Hồ sơ có dấu hiệu bị chỉnh sửa
       </AlertTitle>
       <AlertDescription className="text-orange-900">
-        Mục không khớp: {b.tamperedFields.join(", ")}
+        Mục không khớp: {b.tamperedFields.map(fieldName).join(", ")}
       </AlertDescription>
     </Alert>
   ) : (
-    <Alert className="bg-emerald-50 border-emerald-300 text-emerald-900">
+    <Alert className="max-sm:px-2 max-sm:py-2 max-sm:text-xs max-sm:[&_[data-slot=alert-description]]:text-xs bg-emerald-50 border-emerald-300 text-emerald-900">
       <ShieldCheck />
-      <AlertTitle>Hợp lệ · Dữ liệu nguyên vẹn</AlertTitle>
+      <AlertTitle className="line-clamp-none font-semibold">
+        Thông tin đã xác thực · Chưa bị chỉnh sửa
+      </AlertTitle>
       <AlertDescription className="text-emerald-800">
-        Mã băm SHA-256 và tệp IPFS khớp với sổ cái Hyperledger Fabric.
+        Hồ sơ nguồn gốc và hình ảnh khớp với dữ liệu gốc đã lưu.
       </AlertDescription>
     </Alert>
   );
 }
-function Dossier({ b }: { b: Batch }) {
+function fieldName(key: string) {
+  if (/cultivation|garden/i.test(key)) return "Nhật ký canh tác";
+  if (/cert/i.test(key)) return "Chứng nhận";
+  if (/grade|quality|image|gradcam/i.test(key)) return "Đánh giá chất lượng";
+  if (/recall/i.test(key)) return "Biên bản thu hồi";
+  return "Hành trình lô rau";
+}
+function Attachment({
+  cid,
+  children,
+}: {
+  cid: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={ipfs(cid)}
+      className="text-primary underline underline-offset-2 font-medium"
+      target="_blank"
+      rel="noreferrer"
+    >
+      {children}
+    </a>
+  );
+}
+function Verification({ b }: { b: Batch }) {
+  const q = b.qualityGrade;
+  const files = [
+    [b.gardenImageCid, "Ảnh vườn trồng"],
+    [q?.imageCid, "Ảnh sản phẩm"],
+    [q?.gradcamCid, "Grad-CAM"],
+    [b.recall?.reportCid, "Biên bản thu hồi"],
+    ...b.certificates.map((c) => [c.pdfCid, c.certNumber]),
+  ];
+  return (
+    <details className="rounded-xl border bg-muted/30 p-4">
+      <summary className="font-medium">
+        Thông tin xác thực kỹ thuật (Blockchain & Lưu trữ phân tán)
+      </summary>
+      <div className="space-y-3 mt-4 text-sm [overflow-wrap:anywhere]">
+        {q && (
+          <p>
+            Mô hình AI {q.modelVersion} · Độ chắc chắn{" "}
+            {(q.confidence * 100).toFixed(2)}%
+          </p>
+        )}
+        {b.tamperedFields.length > 0 && (
+          <p>Sai lệch: {b.tamperedFields.join(", ")}</p>
+        )}
+        <h3 className="font-semibold">Mã kiểm chứng SHA-256</h3>
+        <p>
+          Canh tác: <code>{b.cultivationHash}</code>
+        </p>
+        {q && (
+          <p>
+            Phân loại: <code>{q.detailHash}</code>
+          </p>
+        )}
+        {b.certificates.map((c) => (
+          <p key={c.certHash}>
+            Chứng nhận {c.certNumber}: <code>{c.certHash}</code>
+          </p>
+        ))}
+        {b.recall && (
+          <p>
+            Thu hồi: <code>{b.recall.recallHash}</code>
+          </p>
+        )}
+        <h3 className="font-semibold">Giao dịch Hyperledger Fabric</h3>
+        {b.events.map((e) => (
+          <div key={e.txId}>
+            {labels[e.eventType]} · Transaction ID: <code>{e.txId}</code>
+            {e.eventHash && (
+              <p>
+                SHA-256: <code>{e.eventHash}</code>
+              </p>
+            )}
+          </div>
+        ))}
+        <h3 className="font-semibold">Tệp gốc trên IPFS</h3>
+        {files.map(
+          ([cid, label]) =>
+            cid && (
+              <p key={label}>
+                <Attachment cid={cid}>
+                  {label} · {cid}
+                </Attachment>
+              </p>
+            ),
+        )}
+      </div>
+    </details>
+  );
+}
+function Dossier({ b, publicView }: { b: Batch; publicView: boolean }) {
   const q = b.qualityGrade,
     d = b.detail;
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
-      <div className="space-y-4 min-w-0 lg:col-span-2">
+    <>
+      <Evidence
+        publicView={publicView}
+        q={q}
+        original={ipfs(q?.imageCid || b.gardenImageCid)}
+        cam={q && ipfs(q.gradcamCid)}
+      >
+        <Card className="gap-1 p-3 lg:gap-3 lg:p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <FileBadge size={18} />
+            Chứng nhận an toàn thực phẩm
+          </h2>
+          {b.certificates.length ? (
+            b.certificates.map((c) => (
+              <div className="text-xs sm:text-sm space-y-1" key={c.certHash}>
+                <p>
+                  <b>{c.certType}</b> · {c.certNumber}
+                </p>
+                <p>
+                  Hạn đến {c.validUntil} · Kết quả:{" "}
+                  {b.certificateDetails.find(
+                    (i) => i.certNumber === c.certNumber,
+                  )?.notes || "Chưa có ghi chú"}
+                </p>
+                <Attachment cid={c.pdfCid}>Xem giấy chứng nhận</Attachment>
+              </div>
+            ))
+          ) : (
+            <p className="text-xs sm:text-sm">
+              Chưa có chứng nhận kiểm định đính kèm.
+            </p>
+          )}
+        </Card>
+      </Evidence>
+      <div className="grid items-start gap-4 lg:grid-cols-2 [overflow-wrap:anywhere]">
         <Journey b={b} />
         <Panel
           title={
@@ -210,71 +338,20 @@ function Dossier({ b }: { b: Batch }) {
           }
         >
           {d && (
-            <p>
-              Gieo ngày {d.sowingDate} · Cách ly {d.pesticideWaitDays} ngày
-              <br />
-              {d.fertilizerLog}
-              <br />
-              {d.notes}
-            </p>
-          )}
-          <a
-            className="text-primary underline"
-            href={ipfs(b.gardenImageCid)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ảnh vườn · IPFS
-          </a>
-          <details className="break-all">
-            <summary>SHA-256 · Canh tác</summary>
-            <code>{b.cultivationHash}</code>
-          </details>
-        </Panel>
-      </div>
-      <div className="space-y-4 min-w-0 lg:col-span-3">
-        <Evidence
-          q={q}
-          original={q && ipfs(q.imageCid)}
-          cam={q && ipfs(q.gradcamCid)}
-        />
-        <Panel
-          title={
             <>
-              <FileBadge size={19} />
-              Chứng nhận an toàn thực phẩm
+              <p>Ngày gieo trồng: {d.sowingDate}</p>
+              <p>
+                Thời gian cách ly thuốc bảo vệ thực vật: {d.pesticideWaitDays}{" "}
+                ngày
+              </p>
+              <p>Phân bón: {d.fertilizerLog}</p>
+              {d.notes && <p>Ghi chú: {d.notes}</p>}
             </>
-          }
-        >
-          <p className="text-muted-foreground">Cơ quan kiểm định</p>
-          {b.certificates.length
-            ? b.certificates.map((c) => (
-                <div className="space-y-2" key={c.certHash}>
-                  <a
-                    href={ipfs(c.pdfCid)}
-                    className="text-primary font-medium underline"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {c.certType} · {c.certNumber} · IPFS
-                  </a>
-                  <p>
-                    Hạn đến {c.validUntil} ·{" "}
-                    {
-                      b.certificateDetails.find(
-                        (i) => i.certNumber === c.certNumber,
-                      )?.notes
-                    }
-                  </p>
-                  <details className="break-all">
-                    <summary>SHA-256 · Chứng nhận</summary>
-                    <code>{c.certHash}</code>
-                  </details>
-                </div>
-              ))
-            : "Chưa có chứng nhận."}
+          )}
+          <Attachment cid={b.gardenImageCid}>Xem ảnh vườn trồng</Attachment>
         </Panel>
       </div>
-    </div>
+      <Verification b={b} />
+    </>
   );
 }

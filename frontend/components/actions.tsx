@@ -1,6 +1,7 @@
 "use client";
-import { useState, useContext, ReactNode } from "react";
-import { QRCode } from "./kibo/qr-code";
+import { useState, useContext, useEffect, ReactNode } from "react";
+import QR from "qrcode";
+import { QRCode, qrOptions } from "./kibo/qr-code";
 import { Upload } from "lucide-react";
 import { Form } from "./ui/form";
 import { Field, FieldLabel } from "./ui/field";
@@ -10,7 +11,7 @@ import { Button } from "./ui/button";
 import { Dropzone } from "./kibo/dropzone";
 import { Account } from "./dashboard";
 import { api } from "@/lib/api";
-import { Batch, Panel, veg, useRead, Loading } from "./common";
+import { unitNames, Batch, Panel, veg, useRead, Loading } from "./common";
 export function Entry({
   name,
   label,
@@ -217,7 +218,7 @@ function Harvest({ path }: { path: string }) {
             name="targetUnitId"
             label="Đơn vị nhận"
             options={Object.fromEntries(
-              data.map((u) => [u.unitId, u.unitId + " · " + u.unitName]),
+              data.map((u) => [u.unitId, unitNames[u.unitId] ?? u.unitName]),
             )}
           />
         </Action>
@@ -235,7 +236,9 @@ export function Actions({ b }: { b: Batch }) {
   if (user.orgMsp !== "SupplyOrgMSP") return null;
   if (b.status === "PENDING_HANDOVER" && b.targetUnitId === user.unitId)
     return (
-      <Panel title={`Tiếp nhận ${b.harvestWeightKg} kg · ${b.targetUnitId}`}>
+      <Panel
+        title={`Tiếp nhận ${b.harvestWeightKg} kg · ${unitNames[b.targetUnitId!]}`}
+      >
         <Action
           label="Xác nhận nhận hàng"
           submit={() => write(path + "/handover/confirm", { accepted: true })}
@@ -352,7 +355,18 @@ function Pack({ b }: { b: Batch }) {
   );
 }
 function Packed({ b }: { b: Batch }) {
-  const data = (process.env.NEXT_PUBLIC_WEB_ORIGIN || "http://localhost:3000") + "/trace/" + b.batchId;
+  useEffect(() => {
+    if (window.location.hash === "#label") {
+      document.getElementById("label")?.scrollIntoView({ block: "center" });
+    }
+  }, [b.batchId]);
+  const data = window.location.origin + "/trace/" + b.batchId;
+  async function png() {
+    const link = document.createElement("a");
+    link.download = b.batchId + ".png";
+    link.href = await QR.toDataURL(data, qrOptions);
+    link.click();
+  }
   function download() {
     const svg = document.querySelector("#label svg");
     if (!svg) return;
@@ -370,8 +384,11 @@ function Packed({ b }: { b: Batch }) {
           <QRCode data={data} className="size-60 mx-auto" />
           <p>{b.batchId}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={download}>Tải mã QR</Button>
+          <Button variant="outline" onClick={png}>
+            Tải ảnh PNG
+          </Button>
           <Button variant="outline" onClick={() => window.print()}>
             In tem
           </Button>

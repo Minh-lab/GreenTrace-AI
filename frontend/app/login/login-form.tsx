@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { api } from "@/lib/api";
 import { Form } from "@/components/ui/form";
@@ -49,7 +50,7 @@ export function LoginForm({
                     await api("/auth/login", { username, password }),
                   ),
                 );
-                location.assign("/batches");
+                location.assign("/batches/overview");
               } catch (err) {
                 setError(String(err));
                 setBusy(false);
@@ -90,23 +91,41 @@ export function LoginForm({
                 Chọn nhanh tài khoản thử nghiệm
               </p>
               <div className="grid grid-cols-2 gap-2">
-                {["COOP_01", "REG_01", "SOCHE_A", "SOCHE_B"].map((id) => (
+                {Object.entries({
+                  COOP_01: "Hợp tác xã",
+                  REG_01: "Cơ quan kiểm định",
+                  SOCHE_A: "Sơ chế & Đóng gói A",
+                  SOCHE_B: "Sơ chế & Đóng gói B",
+                }).map(([id, role]) => (
                   <Button
                     type="button"
                     variant="outline"
                     key={id}
+                    aria-label={id}
+                    className="h-auto min-w-0 flex-col gap-1 px-1 py-2 whitespace-normal"
                     onClick={() => {
                       setUser(id.toLowerCase());
                       setPass("Demo@123");
                       setError("");
                     }}
                   >
-                    {id}
+                    <span className="text-xs text-muted-foreground font-normal">
+                      {role}
+                    </span>
                   </Button>
                 ))}
               </div>
             </div>
           </Form>
+          <p className="mt-5 text-center text-sm">
+            Bạn là người tiêu dùng?
+            <Link
+              className="block font-semibold text-primary underline underline-offset-4"
+              href="/trace"
+            >
+              Tra cứu nguồn gốc bằng mã QR
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>
