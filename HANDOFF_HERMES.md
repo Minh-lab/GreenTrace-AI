@@ -11,13 +11,14 @@ Tài liệu này là điểm khởi đầu để **Hermes** triển khai hoàn t
 3. [specs/ai-spec.md](./specs/ai-spec.md) — **Đặc tả tập dữ liệu, huấn luyện mô hình CNN thật, sinh ảnh Grad-CAM, API phân loại và xuất số liệu thực nghiệm**.
 4. [specs/plan.md](./specs/plan.md) — **Lộ trình triển khai 6 pha (`Pha 0` đến `Pha 5`), lệnh kiểm chứng bắt buộc sau mỗi pha và danh sách đầu ra cần thu thập cho Chương 4 báo cáo**.
 5. [specs/demo-scenarios.md](./specs/demo-scenarios.md) — **Bộ dữ liệu mẫu thật (`seed-demo`), bộ ảnh mẫu `specs/demo-images/`, script `tamper-demo`/`restore-demo` và kịch bản demo thuyết trình 5 phút**.
-6. [specs/ui-upgrade-plan.md](./specs/ui-upgrade-plan.md) — **Kế hoạch nâng cấp giao diện trực quan & Sidebar phân vai (`frontend/`): Bảng điều khiển `/batches/overview` (trang vào mặc định sau đăng nhập), sơ đồ luồng tương tác, 2 biểu đồ dữ liệu thật (`shadcn/ui Chart`), Sidebar 3 nhóm có badge số đếm và sửa các lỗi UI**.
+6. [specs/ui-upgrade-plan.md](./specs/ui-upgrade-plan.md) — **Kế hoạch nâng cấp giao diện trực quan & Sidebar phân vai (`frontend/`): Bảng điều khiển `/batches/overview`, sơ đồ luồng tương tác, biểu đồ dữ liệu thật (`shadcn/ui Chart`), Sidebar 3 nhóm**.
+7. [specs/trace-and-ux-plan.md](./specs/trace-and-ux-plan.md) — **Kế hoạch nâng cấp màn hình Tra cứu (`/trace` hỗ trợ giải mã QR thật), ưu tiên hiển thị Ảnh sản phẩm – Đánh giá ở `/trace/[batchId]`, chuẩn hóa nhãn dễ hiểu và sửa lỗi UI còn sót**.
 
 ---
 
 ## 2. Đợt nâng cấp hiện hành (Ưu tiên thực hiện)
 
-Nền tảng lõi (`Pha 0`–`Pha 5`) đã hoàn thiện; đợt việc hiện tại cần đọc và triển khai trọn bộ theo **[specs/ui-upgrade-plan.md](./specs/ui-upgrade-plan.md)** (chỉ sửa trong `frontend/`, không thay đổi Backend/Chaincode, tự chạy đầy đủ cổng kiểm chứng `pnpm build` và `frontend/tests/browser.mjs` trước khi báo cáo tổng kết).
+Đọc và triển khai trọn bộ theo **[specs/trace-and-ux-plan.md](./specs/trace-and-ux-plan.md)** (chỉ sửa trong `frontend/`, không thay đổi Backend/Chaincode/AI Service; cập nhật đồng bộ `frontend/tests/browser.mjs`, rebuild Docker `frontend` nếu đang chạy trên cổng `3001`, và chạy đầy đủ cổng kiểm chứng trước khi báo cáo tổng kết).
 
 ---
 
