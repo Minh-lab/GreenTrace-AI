@@ -1,0 +1,240 @@
+{
+  "modelName": "mobilenet_v3_small",
+  "modelVersion": "v1.0.0",
+  "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd",
+  "dataset": {
+    "name": "Fruits and Vegetables Dataset",
+    "source": "https://www.kaggle.com/datasets/muhriddinmuxiddinov/fruits-and-vegetables-dataset",
+    "license": "CC0",
+    "raw": {
+      "FreshCucumber": 608,
+      "FreshPotato": 615,
+      "RottenTomato": 596,
+      "RottenPotato": 585,
+      "FreshTomato": 604,
+      "FreshBellpepper": 611,
+      "RottenCucumber": 593,
+      "RottenBellpepper": 591
+    },
+    "exclusions": {
+      "undersized": 800,
+      "perceptual": 585,
+      "identical": 139
+    },
+    "seed": 42,
+    "targetSplit": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "counts": {
+      "train": {
+        "fresh": 1256,
+        "rotten": 1039
+      },
+      "val": {
+        "fresh": 269,
+        "rotten": 223
+      },
+      "test": {
+        "fresh": 269,
+        "rotten": 223
+      }
+    }
+  },
+  "counts": {
+    "train": 2295,
+    "val": 492,
+    "test": 492
+  },
+  "training": {
+    "epochs": 25,
+    "batchSize": 32,
+    "learningRate": 0.002,
+    "optimizer": "AdamW",
+    "weightDecay": 0.01,
+    "seed": 42,
+    "backbone": "ImageNet1K_V1 frozen, pooled 576 features",
+    "augmentedViews": 2,
+    "labels": [
+      "fresh",
+      "rotten"
+    ],
+    "selection": "minimum validation cross entropy",
+    "bestEpoch": 24,
+    "history": [
+      {
+        "epoch": 1,
+        "valLoss": 0.14697951078414917,
+        "valAccuracy": 0.9613820910453796
+      },
+      {
+        "epoch": 2,
+        "valLoss": 0.11985746026039124,
+        "valAccuracy": 0.9613820910453796
+      },
+      {
+        "epoch": 3,
+        "valLoss": 0.12492911517620087,
+        "valAccuracy": 0.9552845358848572
+      },
+      {
+        "epoch": 4,
+        "valLoss": 0.13641738891601562,
+        "valAccuracy": 0.9491869807243347
+      },
+      {
+        "epoch": 5,
+        "valLoss": 0.12535862624645233,
+        "valAccuracy": 0.957317054271698
+      },
+      {
+        "epoch": 6,
+        "valLoss": 0.10629679262638092,
+        "valAccuracy": 0.957317054271698
+      },
+      {
+        "epoch": 7,
+        "valLoss": 0.10912133753299713,
+        "valAccuracy": 0.9634146094322205
+      },
+      {
+        "epoch": 8,
+        "valLoss": 0.1067442074418068,
+        "valAccuracy": 0.9715447425842285
+      },
+      {
+        "epoch": 9,
+        "valLoss": 0.10732269287109375,
+        "valAccuracy": 0.9674796462059021
+      },
+      {
+        "epoch": 10,
+        "valLoss": 0.12046990543603897,
+        "valAccuracy": 0.9634146094322205
+      },
+      {
+        "epoch": 11,
+        "valLoss": 0.12451735138893127,
+        "valAccuracy": 0.9532520174980164
+      },
+      {
+        "epoch": 12,
+        "valLoss": 0.11499068886041641,
+        "valAccuracy": 0.9613820910453796
+      },
+      {
+        "epoch": 13,
+        "valLoss": 0.12383325397968292,
+        "valAccuracy": 0.9532520174980164
+      },
+      {
+        "epoch": 14,
+        "valLoss": 0.13805079460144043,
+        "valAccuracy": 0.9491869807243347
+      },
+      {
+        "epoch": 15,
+        "valLoss": 0.11050093919038773,
+        "valAccuracy": 0.957317054271698
+      },
+      {
+        "epoch": 16,
+        "valLoss": 0.11223799735307693,
+        "valAccuracy": 0.9613820910453796
+      },
+      {
+        "epoch": 17,
+        "valLoss": 0.11095422506332397,
+        "valAccuracy": 0.9674796462059021
+      },
+      {
+        "epoch": 18,
+        "valLoss": 0.10634417831897736,
+        "valAccuracy": 0.9715447425842285
+      },
+      {
+        "epoch": 19,
+        "valLoss": 0.10370787233114243,
+        "valAccuracy": 0.9756097793579102
+      },
+      {
+        "epoch": 20,
+        "valLoss": 0.10865440219640732,
+        "valAccuracy": 0.9695122241973877
+      },
+      {
+        "epoch": 21,
+        "valLoss": 0.11371684074401855,
+        "valAccuracy": 0.9634146094322205
+      },
+      {
+        "epoch": 22,
+        "valLoss": 0.10138247162103653,
+        "valAccuracy": 0.9715447425842285
+      },
+      {
+        "epoch": 23,
+        "valLoss": 0.10830894857645035,
+        "valAccuracy": 0.9634146094322205
+      },
+      {
+        "epoch": 24,
+        "valLoss": 0.09768184274435043,
+        "valAccuracy": 0.9756097793579102
+      },
+      {
+        "epoch": 25,
+        "valLoss": 0.09921624511480331,
+        "valAccuracy": 0.9735772609710693
+      }
+    ],
+    "torchVersion": "2.9.1+cpu",
+    "manifestSha256": "6547c3d541a22b3cd0a8533cdff0ed334a872cc058dd556b0e3da8f025b78691",
+    "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd"
+  },
+  "accuracy": 0.959349593495935,
+  "precision": 0.9602346041055718,
+  "recall": 0.9578408655208629,
+  "f1": 0.9588903743315509,
+  "averaging": "macro",
+  "classificationReport": {
+    "fresh": {
+      "precision": 0.9527272727272728,
+      "recall": 0.9739776951672863,
+      "f1-score": 0.9632352941176471,
+      "support": 269.0
+    },
+    "rotten": {
+      "precision": 0.967741935483871,
+      "recall": 0.9417040358744395,
+      "f1-score": 0.9545454545454546,
+      "support": 223.0
+    },
+    "accuracy": 0.959349593495935,
+    "macro avg": {
+      "precision": 0.9602346041055718,
+      "recall": 0.9578408655208629,
+      "f1-score": 0.9588903743315509,
+      "support": 492.0
+    },
+    "weighted avg": {
+      "precision": 0.9595326991393082,
+      "recall": 0.959349593495935,
+      "f1-score": 0.9592966066692753,
+      "support": 492.0
+    }
+  },
+  "timing": "CPU 4 threads, batch 1, warmed forward + argmax only, no decoding or CAM",
+  "meanInferenceTimeMs": 59.24092398373983,
+  "confusionMatrix": [
+    [
+      262,
+      7
+    ],
+    [
+      13,
+      210
+    ]
+  ]
+}

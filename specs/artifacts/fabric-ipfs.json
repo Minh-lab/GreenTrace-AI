@@ -1,0 +1,61 @@
+{
+  "utc": "2026-12-24T00:26:17.849060+00:00",
+  "batchId": "RC-COOP01-20261115-01",
+  "dockerExecQueryMs": {
+    "cooporg": 522.24,
+    "supplyorg": 540.51,
+    "regulatororg": 547.45
+  },
+  "ipfs": {
+    "demo-images/rau-tuoi-loai1.jpg": {
+      "url": "http://localhost:8080/ipfs/QmeKKmtCjXmkSFmZhEjHgPBFoFdKVf9ta1eugocVyKMuNi",
+      "bytes": 55723,
+      "sha256": "e5171b68ad0c716f8a55782355c6ef8897b93e7b945ff42f6f6f6a39a48e5fae"
+    },
+    "artifacts/ai-gradcam-rau-tuoi-loai1.png": {
+      "url": "http://localhost:8080/ipfs/QmU2EQ7Qz9GUUxMEnsg19DifUTw61MCQ8ULhmtfwXpsH2z",
+      "bytes": 90744,
+      "sha256": "641bdf97077f2756cdd6fd6a0298c2ddd65cffae937983047298939099f2f3f8"
+    },
+    "demo-images/vietgap-mau.pdf": {
+      "url": "http://localhost:8080/ipfs/QmX7KWAUcDFTFAZKv2NnYHoLhzukVtxhT96sXk3DNREXDV",
+      "bytes": 81488,
+      "sha256": "c593b5675d50ed44e096212bf4968178303868ce4f7680fdf0236a19dc6dc3f2"
+    },
+    "demo-images/vuon-rau-mau.jpg": {
+      "url": "http://localhost:8080/ipfs/QmYTLqGHm2ArBFp6TpVYVEyUi8w72RCnJxgJFCgkG9n6Yn",
+      "bytes": 134884,
+      "sha256": "8820c4496e0fd9f041a7da389c3f342e2cc61723ccb298e623f2bd2a41545457"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-23T23:48:36.599Z",
+      "txId": "4011ffea4cc84db859d6ecc8e77bbd8c789f721fa8b19e75a0ac30bbaf2b11b3"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:35.443Z",
+      "txId": "12941357f64637e25b39cf27e6029910a2de51611e56890c1fd5397d75f6fa82"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:34.324Z",
+      "txId": "d8b557367b34cd9fe11112e1167e42dc9b1f40f354c64469f7024156580c2c1c"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:33.202Z",
+      "txId": "701f760682f8bf49ebdf8ba6da1647dd98fae04d28c23ba6f08fca44f058ea49"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:31.931Z",
+      "txId": "4e8f59fd3378f8bc57ee80b29bc0e77d07a9200d6f765a54fd16d129d5a9a6af"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:30.784Z",
+      "txId": "3af9f1f2900d0730f0f74c54e0b2806f13312a44360150ba355df138d469e145"
+    },
+    {
+      "timestamp": "2026-12-23T23:48:29.603Z",
+      "txId": "5bf85baec2ea601e6db39e73bd80497842ed50276028402bf909d0798466bf42"
+    }
+  ]
+}

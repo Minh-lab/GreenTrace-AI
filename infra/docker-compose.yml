@@ -1,0 +1,202 @@
+name: greentrace
+services:
+  chaincode-greentrace:
+    profiles: [ccaas]
+    container_name: chaincode-greentrace
+    image: greentrace-cc:1.0
+    build: ../chaincode
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(9999,'127.0.0.1',()=>process.exit(0))"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    env_file:
+      - path: ./runtime/cc.env
+        required: false
+    environment:
+      CORE_CHAINCODE_ADDRESS: 0.0.0.0:9999
+  postgres:
+    image: postgres:16
+    container_name: greentrace-postgres
+    environment:
+      POSTGRES_USER: greentrace
+      POSTGRES_PASSWORD: greentrace
+      POSTGRES_DB: greentrace
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "greentrace"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  ipfs:
+    image: ipfs/kubo:v0.34.1
+    command: [daemon, --offline]
+    ports: ["127.0.0.1:5001:5001", "127.0.0.1:8080:8080"]
+    volumes: ["ipfs:/data/ipfs"]
+  orderer.greentrace.local:
+    image: hyperledger/fabric-orderer:2.5
+    container_name: orderer.greentrace.local
+    environment:
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 7050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /node/msp
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: none
+      ORDERER_GENERAL_TLS_ENABLED: "true"
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /node/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /node/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: "[/node/tls/ca.crt]"
+      ORDERER_CHANNELPARTICIPATION_ENABLED: "true"
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+      ORDERER_ADMIN_TLS_ENABLED: "true"
+      ORDERER_ADMIN_TLS_PRIVATEKEY: /node/tls/server.key
+      ORDERER_ADMIN_TLS_CERTIFICATE: /node/tls/server.crt
+      ORDERER_ADMIN_TLS_CLIENTROOTCAS: "[/node/tls/ca.crt]"
+    ports: ["127.0.0.1:7050:7050", "127.0.0.1:7053:7053"]
+    volumes:
+      - ./crypto/ordererOrganizations/greentrace.local/orderers/orderer.greentrace.local:/node:ro
+      - orderer:/var/hyperledger/production
+  dbcooporg:
+    image: couchdb:3.4
+    environment:
+      COUCHDB_USER: greentrace
+      COUCHDB_PASSWORD: greentrace
+    ports: ["127.0.0.1:5984:5984"]
+    volumes: ["dbcooporg:/opt/couchdb/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5984/_up"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  peer0.cooporg:
+    image: hyperledger/fabric-peer:2.5
+    container_name: peer0.cooporg
+    networks:
+      default:
+        aliases: [peer0.cooporg.greentrace.local]
+    depends_on:
+      dbcooporg: {condition: service_healthy}
+    environment:
+      CORE_PEER_ID: peer0.cooporg.greentrace.local
+      CORE_PEER_ADDRESS: peer0.cooporg.greentrace.local:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.cooporg.greentrace.local:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.cooporg.greentrace.local:7051
+      CORE_PEER_LOCALMSPID: CoopOrgMSP
+      CORE_PEER_MSPCONFIGPATH: /node/msp
+      CORE_PEER_TLS_ENABLED: "true"
+      CORE_PEER_TLS_CERT_FILE: /node/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /node/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /node/tls/ca.crt
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: dbcooporg:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: greentrace
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: greentrace
+      CORE_LEDGER_HISTORY_ENABLEHISTORYDATABASE: "true"
+    ports: ["127.0.0.1:7051:7051"]
+    volumes:
+      - cooporg:/var/hyperledger/production
+      - ./crypto/peerOrganizations/cooporg.greentrace.local/peers/peer0.cooporg.greentrace.local:/node:ro
+      - ./crypto/peerOrganizations/cooporg.greentrace.local/users/Admin@cooporg.greentrace.local/msp:/admin:ro
+      - ./runtime:/network:ro
+      - ./identities/COOP_01/msp:/users/COOP_01:ro
+  dbsupplyorg:
+    image: couchdb:3.4
+    environment:
+      COUCHDB_USER: greentrace
+      COUCHDB_PASSWORD: greentrace
+    ports: ["127.0.0.1:6984:5984"]
+    volumes: ["dbsupplyorg:/opt/couchdb/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5984/_up"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  peer0.supplyorg:
+    image: hyperledger/fabric-peer:2.5
+    container_name: peer0.supplyorg
+    networks:
+      default:
+        aliases: [peer0.supplyorg.greentrace.local]
+    depends_on:
+      dbsupplyorg: {condition: service_healthy}
+    environment:
+      CORE_PEER_ID: peer0.supplyorg.greentrace.local
+      CORE_PEER_ADDRESS: peer0.supplyorg.greentrace.local:9051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:9051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.supplyorg.greentrace.local:9051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.supplyorg.greentrace.local:9051
+      CORE_PEER_LOCALMSPID: SupplyOrgMSP
+      CORE_PEER_MSPCONFIGPATH: /node/msp
+      CORE_PEER_TLS_ENABLED: "true"
+      CORE_PEER_TLS_CERT_FILE: /node/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /node/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /node/tls/ca.crt
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: dbsupplyorg:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: greentrace
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: greentrace
+      CORE_LEDGER_HISTORY_ENABLEHISTORYDATABASE: "true"
+    ports: ["127.0.0.1:9051:9051"]
+    volumes:
+      - supplyorg:/var/hyperledger/production
+      - ./crypto/peerOrganizations/supplyorg.greentrace.local/peers/peer0.supplyorg.greentrace.local:/node:ro
+      - ./crypto/peerOrganizations/supplyorg.greentrace.local/users/Admin@supplyorg.greentrace.local/msp:/admin:ro
+      - ./runtime:/network:ro
+      - ./identities/SOCHE_A/msp:/users/SOCHE_A:ro
+      - ./identities/SOCHE_B/msp:/users/SOCHE_B:ro
+  dbregulatororg:
+    image: couchdb:3.4
+    environment:
+      COUCHDB_USER: greentrace
+      COUCHDB_PASSWORD: greentrace
+    ports: ["127.0.0.1:7984:5984"]
+    volumes: ["dbregulatororg:/opt/couchdb/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5984/_up"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  peer0.regulatororg:
+    image: hyperledger/fabric-peer:2.5
+    container_name: peer0.regulatororg
+    networks:
+      default:
+        aliases: [peer0.regulatororg.greentrace.local]
+    depends_on:
+      dbregulatororg: {condition: service_healthy}
+    environment:
+      CORE_PEER_ID: peer0.regulatororg.greentrace.local
+      CORE_PEER_ADDRESS: peer0.regulatororg.greentrace.local:11051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:11051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.regulatororg.greentrace.local:11051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.regulatororg.greentrace.local:11051
+      CORE_PEER_LOCALMSPID: RegulatorOrgMSP
+      CORE_PEER_MSPCONFIGPATH: /node/msp
+      CORE_PEER_TLS_ENABLED: "true"
+      CORE_PEER_TLS_CERT_FILE: /node/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /node/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /node/tls/ca.crt
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: dbregulatororg:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: greentrace
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: greentrace
+      CORE_LEDGER_HISTORY_ENABLEHISTORYDATABASE: "true"
+    ports: ["127.0.0.1:11051:11051"]
+    volumes:
+      - regulatororg:/var/hyperledger/production
+      - ./crypto/peerOrganizations/regulatororg.greentrace.local/peers/peer0.regulatororg.greentrace.local:/node:ro
+      - ./crypto/peerOrganizations/regulatororg.greentrace.local/users/Admin@regulatororg.greentrace.local/msp:/admin:ro
+      - ./runtime:/network:ro
+      - ./identities/REG_01/msp:/users/REG_01:ro
+volumes:
+  pg: {}
+  ipfs: {}
+  orderer: {}
+  cooporg: {}
+  dbcooporg: {}
+  supplyorg: {}
+  dbsupplyorg: {}
+  regulatororg: {}
+  dbregulatororg: {}

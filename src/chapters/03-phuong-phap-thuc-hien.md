@@ -55,7 +55,7 @@ Sơ đồ ở hình @fig:kien-truc-5-lop minh họa khung phân lớp tổng qu�
 
 Mỗi lớp trong kiến trúc đảm nhận một nhóm nhiệm vụ cụ thể tương ứng với các yêu cầu đã xác định:
 
-- **Lớp 1 – Thu thập dữ liệu tại chuỗi cung ứng:** Đáp ứng yêu cầu dễ dùng và chi phí thấp thông qua biểu mẫu nhập liệu trực tuyến, chụp ảnh mẫu rau tại vườn hoặc kho sơ chế và quét mã QR khi bàn giao. Hướng kết nối cảm biến IoT đo nhiệt độ vận tải được giữ ở mức giao diện mở rộng về sau.
+- **Lớp 1 – Thu thập dữ liệu tại chuỗi cung ứng:** Đáp ứng yêu cầu dễ dùng và chi phí thấp thông qua biểu mẫu nhập liệu trực tuyến, chụp ảnh mẫu rau tại vườn hoặc kho sơ chế và quét mã QR khi bàn giao.
 - **Lớp 2 – Lưu trữ ngoài chuỗi (Off-chain):** Gồm kho tệp phân tán IPFS để lưu ảnh chụp vườn trồng, ảnh mẫu phân loại, ảnh bản đồ nhiệt Grad-CAM và phiếu chứng nhận PDF (mỗi tệp định danh bằng mã nội dung CID), kết hợp cơ sở dữ liệu quan hệ PostgreSQL để phục vụ truy vấn nhanh, tìm kiếm và lọc danh sách trên ứng dụng web thử nghiệm.
 - **Lớp 3 – Sổ cái Blockchain (Hyperledger Fabric 2.5):** Đáp ứng yêu cầu chống sửa đổi và phân quyền rõ ràng. Hệ thống quản lý định danh (MSP) xác thực danh tính ba tổ chức (`CoopOrg`, `SupplyOrg`, `RegulatorOrg`); hợp đồng thông minh viết bằng TypeScript thực thi các quy tắc trình tự, bàn giao, phân loại AI và thu hồi trên kênh dùng chung `greentrace`.
 - **Lớp 4 – Ứng dụng, cổng dịch vụ và dịch vụ AI:** Gồm máy chủ ứng dụng web kết nối sổ cái qua cơ chế Fabric Gateway tinh gọn, khối dịch vụ AI phân loại chất lượng ngoại quan (tiếp nhận ảnh mẫu, chạy suy luận hạng chất lượng kèm Grad-CAM, trả về kết quả để đẩy ảnh lên IPFS và ghi thông số lên Blockchain), cùng các giao diện quản trị theo vai trò tổ chức.
@@ -137,33 +137,22 @@ Tương ứng, phần B của hình @fig:luong-thu-hoi mô tả luồng giám s�
 
 ## Lý do lựa chọn công nghệ
 
-Để lựa chọn hạ tầng phù hợp cho ứng dụng web thử nghiệm và bám sát điều kiện của chuỗi cung ứng nhỏ, tôi đánh giá đối chiếu các phương án sổ cái và lựa chọn ngăn xếp công nghệ đồng bộ giữa các tầng.
+Để bảo đảm hệ thống tham khảo vận hành ổn định trên cấu hình phổ thông và bám sát điều kiện của chuỗi rau củ quy mô nhỏ, tôi xác định cơ sở lựa chọn nền tảng Blockchain ba tổ chức cùng ngăn xếp công nghệ đồng bộ giữa các tầng.
 
-### Lựa chọn nền tảng Blockchain và mô hình mạng ba tổ chức
+### Lựa chọn nền tảng Hyperledger Fabric 2.5 LTS và mô hình ba tổ chức
 
-Bảng @tbl:lua-chon-cong-nghe so sánh ba phương án quản lý dữ liệu gồm cơ sở dữ liệu tập trung truyền thống, Public Blockchain (Ethereum mạng chính) và Consortium Blockchain (Hyperledger Fabric 2.5 LTS) theo năm tiêu chí kỹ thuật và vận hành.
-
-Table: So sánh các phương án công nghệ cho hệ thống đề xuất {#tbl:lua-chon-cong-nghe}
-| Tiêu chí so sánh | CSDL tập trung truyền thống | Public Blockchain (Ethereum) | Consortium Blockchain (Hyperledger Fabric 2.5) |
-|---|---|---|---|
-| Niềm tin và chống sửa đổi đa bên | Thấp (phụ thuộc một đơn vị quản trị) | Rất cao (mạng công khai toàn cầu) | Cao (nhiều tổ chức trong chuỗi cùng xác thực) |
-| Chi phí giao dịch vận hành | Thấp và ổn định | Cao, biến động theo phí gas | Không có phí tiền mã hóa, phí máy chủ ổn định |
-| Hiệu năng và độ trễ | Rất cao | Thấp, dễ nghẽn khi mạng quá tải | Cao, độ trễ thấp nhờ đồng thuận Raft gọn nhẹ |
-| Kiểm soát định danh và quyền ghi | Quản lý nội bộ, khó minh bạch đa bên | Ẩn danh, mọi dữ liệu công khai | Chặt chẽ nhờ định danh tổ chức (MSP) và phân quyền |
-| Mức độ phù hợp chuỗi rau củ nhỏ | Không giải quyết được bài toán niềm tin | Khó khả thi do phí gas và lộ thông tin | Phù hợp khi tinh gọn mô hình liên minh ba tổ chức |
-
-Từ bảng @tbl:lua-chon-cong-nghe, tôi lựa chọn **Consortium Blockchain trên nền tảng Hyperledger Fabric 2.5 LTS** vì nền tảng này vừa bảo đảm tính bất biến đa bên, không phát sinh phí tiền mã hóa, đạt độ trễ thấp nhờ cơ chế đồng thuận Raft, vừa hỗ trợ quản lý danh tính rõ ràng theo từng tổ chức.
+Đối với chuỗi cung ứng rau củ có nhiều đơn vị độc lập cùng tham gia, cơ sở dữ liệu tập trung truyền thống không giải quyết được bài toán niềm tin do phụ thuộc vào một quản trị viên duy nhất, trong khi mạng Blockchain công khai lại phát sinh phí giao dịch biến động và công khai hóa toàn bộ dữ liệu vận hành. Từ yêu cầu thực tế đó, tôi lựa chọn **Hyperledger Fabric 2.5 LTS** theo mô hình liên minh có phân quyền vì nền tảng này không sử dụng tiền mã hóa, đạt độ trễ thấp nhờ cơ chế đồng thuận Raft, quản lý chặt danh tính từng tổ chức qua chứng thư MSP và hỗ trợ kết nối tinh gọn qua Fabric Gateway.
 
 Về cách tổ chức mạng để không gây gánh nặng hạ tầng cho hộ nông dân riêng lẻ, mô hình liên minh được vận hành ở cấp tổ chức, như minh họa tổng quan ở hình @fig:to-chuc-mang-blockchain.
 
 ![Sơ đồ tổ chức mạng Consortium Blockchain cho chuỗi cung ứng rau củ](../../assets/minh-hoa/chuong-3/to-chuc-mang-blockchain.png){#fig:to-chuc-mang-blockchain width=15}
 
-Sơ đồ ở hình @fig:to-chuc-mang-blockchain thể hiện kiến trúc tổ chức mạng liên minh tổng quát với bộ phận quản lý định danh (CA/MSP), cụm sắp xếp giao dịch dùng đồng thuận Raft và khả năng mở rộng tách kênh riêng khi cần bảo mật dữ liệu thương mại. Trong phạm vi hệ thống tham khảo cho chuỗi rau củ quy mô nhỏ, tôi tinh gọn hạ tầng còn đúng **ba tổ chức** gồm Hợp tác xã sản xuất (`CoopOrg`), Đơn vị sơ chế – đóng gói – phân phối (`SupplyOrg`) và Cơ quan kiểm định – quản lý (`RegulatorOrg`) cùng vận hành trên **một kênh dùng chung (`greentrace`)**. Cách tinh gọn này vừa bảo đảm đầy đủ ba vai trò độc lập để kiểm soát chéo (sản xuất, lưu thông và giám sát), vừa giảm số lượng nút mạng và độ phức tạp cấu hình khi triển khai thực tế; hộ nông dân chỉ cần thao tác qua tài khoản do hợp tác xã cấp mà không phải tự quản trị máy chủ.
+Sơ đồ ở hình @fig:to-chuc-mang-blockchain thể hiện kiến trúc tổ chức mạng liên minh tổng quát với bộ phận quản lý định danh (CA/MSP), cụm sắp xếp giao dịch dùng đồng thuận Raft và cơ chế đồng bộ sổ cái giữa các tổ chức. Trong phạm vi hệ thống tham khảo cho chuỗi rau củ quy mô nhỏ, tôi tinh gọn hạ tầng còn đúng **ba tổ chức** gồm Hợp tác xã sản xuất (`CoopOrg`), Đơn vị sơ chế – đóng gói – phân phối (`SupplyOrg`) và Cơ quan kiểm định – quản lý (`RegulatorOrg`) cùng vận hành trên **một kênh dùng chung (`greentrace`)**. Cách tinh gọn này vừa bảo đảm đầy đủ ba vai trò độc lập để kiểm soát chéo (sản xuất, lưu thông và giám sát), vừa giảm số lượng nút mạng và độ phức tạp cấu hình khi triển khai; hộ nông dân chỉ cần thao tác qua tài khoản do hợp tác xã cấp mà không phải tự quản trị máy chủ.
 
 ### Lựa chọn ngăn xếp công nghệ cho hệ thống tham khảo
 
 Để bảo đảm tính đồng bộ, khả năng chạy ổn định trên máy tính cấu hình phổ thông và thuận tiện bảo trì cho ứng dụng web thử nghiệm, tôi lựa chọn ngăn xếp công nghệ theo từng tầng như sau:
 
-- **TypeScript thống nhất cho lớp Blockchain, máy chủ ứng dụng và giao diện web:** Hợp đồng thông minh trên Hyperledger Fabric 2.5, máy chủ ứng dụng (kết nối trực tiếp tới mạng sổ cái thông qua giao diện Fabric Gateway tinh gọn) và giao diện web hiện đại đều được xây dựng bằng TypeScript. Việc thống nhất một ngôn ngữ định kiểu chặt giữa các tầng giúp đồng bộ cấu trúc dữ liệu lô hàng, giảm lỗi chuyển đổi định dạng và rút ngắn thời gian phát triển cũng như kiểm thử.
-- **Python cho dịch vụ AI thị giác máy tính:** Khối phân loại chất lượng ngoại quan được tách thành dịch vụ độc lập bằng Python để tận dụng hệ sinh thái thư viện học sâu và xử lý ảnh phong phú. Dịch vụ sử dụng kiến trúc gọn nhẹ như MobileNetV3 kết hợp kỹ thuật học chuyển giao và bản đồ kích hoạt lớp Grad-CAM, giúp mô hình suy luận nhanh và ổn định trên cấu hình máy tính phổ thông mà không bắt buộc phải đầu tư phần cứng chuyên dụng đắt tiền.
-- **IPFS và PostgreSQL cho lớp lưu trữ ngoài chuỗi:** IPFS được dùng để lưu các tệp hình ảnh (ảnh vườn trồng, ảnh mẫu rau, bản đồ nhiệt Grad-CAM) và chứng từ PDF theo địa chỉ băm nội dung CID, bảo đảm khả năng tự động kiểm chứng toàn vẹn với sổ cái Blockchain. Song song đó, hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL lưu trữ các thông tin chỉ mục, tài khoản ứng dụng và nhật ký chi tiết phục vụ tìm kiếm, lọc và tổng hợp nhanh trên giao diện web thử nghiệm.
+- **TypeScript thống nhất cho lớp Blockchain, máy chủ ứng dụng và giao diện web:** Hợp đồng thông minh trên Hyperledger Fabric 2.5 (chạy dạng dịch vụ CCAAS), máy chủ ứng dụng NestJS (kết nối trực tiếp tới mạng sổ cái qua Fabric Gateway) và giao diện web Next.js đều được xây dựng bằng TypeScript. Việc thống nhất một ngôn ngữ định kiểu chặt giữa ba tầng giúp đồng bộ cấu trúc dữ liệu lô hàng, giảm lỗi chuyển đổi định dạng và rút ngắn thời gian phát triển cũng như kiểm thử.
+- **Python và FastAPI cho dịch vụ AI thị giác máy tính:** Khối phân loại chất lượng ngoại quan được tách thành dịch vụ độc lập bằng Python và FastAPI để tận dụng trực tiếp hệ sinh thái PyTorch và OpenCV. Dịch vụ sử dụng kiến trúc gọn nhẹ MobileNetV3 kết hợp học chuyển giao và bản đồ nhiệt Grad-CAM, giúp mô hình suy luận nhanh và ổn định trên CPU máy tính phổ thông mà không bắt buộc phải đầu tư phần cứng đồ họa chuyên dụng.
+- **IPFS (Kubo) và PostgreSQL 16 cho lớp lưu trữ ngoài chuỗi:** IPFS được dùng để lưu các tệp hình ảnh (ảnh vườn trồng, ảnh mẫu rau, bản đồ nhiệt Grad-CAM) và chứng từ PDF theo địa chỉ băm nội dung CID, bảo đảm khả năng tự động kiểm chứng toàn vẹn với sổ cái Blockchain. Song song đó, hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL 16 lưu trữ thông tin tài khoản, chỉ mục tìm kiếm và nhật ký chi tiết phục vụ lọc và tổng hợp nhanh trên giao diện web thử nghiệm, đồng thời đối chiếu mã băm SHA-256 với sổ cái khi tra cứu.

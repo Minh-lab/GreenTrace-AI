@@ -1,0 +1,102 @@
+{
+  "health": {
+    "status": "ok",
+    "modelName": "mobilenet_v3_small",
+    "modelVersion": "v1.0.0",
+    "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd"
+  },
+  "samples": [
+    {
+      "sample": "rau-tuoi-loai1",
+      "vegetableType": "tomato",
+      "http": 200,
+      "roundTripMs": 62.321,
+      "modelName": "mobilenet_v3_small",
+      "modelVersion": "v1.0.0",
+      "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd",
+      "aiGrade": "LOAI_1",
+      "confidence": 0.9996340274810791,
+      "requiresManualReview": false,
+      "qualityScore": 100,
+      "probabilities": {
+        "fresh": 0.9996340274810791,
+        "rotten": 0.00036597251892089844
+      },
+      "inferenceTimeMs": 50.175,
+      "overlay": "ai-gradcam-rau-tuoi-loai1.png"
+    },
+    {
+      "sample": "dua-tuoi",
+      "vegetableType": "cucumber",
+      "http": 200,
+      "roundTripMs": 144.88,
+      "modelName": "mobilenet_v3_small",
+      "modelVersion": "v1.0.0",
+      "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd",
+      "aiGrade": "LOAI_1",
+      "confidence": 0.9948678016662598,
+      "requiresManualReview": false,
+      "qualityScore": 99,
+      "probabilities": {
+        "fresh": 0.9948678016662598,
+        "rotten": 0.005132198333740234
+      },
+      "inferenceTimeMs": 61.2,
+      "overlay": "ai-gradcam-dua-tuoi.png"
+    },
+    {
+      "sample": "rau-hong-loaibo",
+      "vegetableType": "potato",
+      "http": 200,
+      "roundTripMs": 65.474,
+      "modelName": "mobilenet_v3_small",
+      "modelVersion": "v1.0.0",
+      "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd",
+      "aiGrade": "LOAI_BO",
+      "confidence": 0.9991681983228773,
+      "requiresManualReview": false,
+      "qualityScore": 0,
+      "probabilities": {
+        "fresh": 0.0008318016771227121,
+        "rotten": 0.9991681983228773
+      },
+      "inferenceTimeMs": 52.213,
+      "overlay": "ai-gradcam-rau-hong-loaibo.png"
+    },
+    {
+      "sample": "ca-chua-hong",
+      "vegetableType": "tomato",
+      "http": 200,
+      "roundTripMs": 81.327,
+      "modelName": "mobilenet_v3_small",
+      "modelVersion": "v1.0.0",
+      "weightsSha256": "ba5a673eb66e0d564f17aa909e2f5f02237ba5277c2ad14f0d5c06ba79532dfd",
+      "aiGrade": "LOAI_BO",
+      "confidence": 0.9999999370299477,
+      "requiresManualReview": false,
+      "qualityScore": 0,
+      "probabilities": {
+        "fresh": 6.29700522836174e-08,
+        "rotten": 0.9999999370299477
+      },
+      "inferenceTimeMs": 65.938,
+      "overlay": "ai-gradcam-ca-chua-hong.png"
+    },
+    {
+      "sample": "anh-mo-khong-dat",
+      "vegetableType": "tomato",
+      "http": 422,
+      "roundTripMs": 12.397,
+      "code": "INVALID_IMAGE_QUALITY",
+      "message": "Ảnh bị mờ hoặc thiếu sáng, vui lòng chụp lại rõ nét hơn."
+    },
+    {
+      "sample": "invalid",
+      "vegetableType": "capsicum",
+      "http": 422,
+      "roundTripMs": 6.615,
+      "code": "INVALID_IMAGE_QUALITY",
+      "message": "Không đọc được ảnh. Vui lòng kiểm tra định dạng tệp."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@theme inline {
+  --font-sans: "Be Vietnam Pro", sans-serif;
+  --color-background: white;
+  --color-foreground: #18231d;
+  --color-card: white;
+  --color-card-foreground: #18231d;
+  --color-popover: white;
+  --color-popover-foreground: #18231d;
+  --color-primary: #147648;
+  --color-primary-foreground: white;
+  --color-secondary: #f4f5f4;
+  --color-secondary-foreground: #19271e;
+  --color-muted: #f4f5f4;
+  --color-muted-foreground: #606a63;
+  --color-accent: #edf5ef;
+  --color-accent-foreground: #155e39;
+  --color-destructive: #bc2020;
+  --color-border: #dfe5e1;
+  --color-input: #d6ded8;
+  --color-ring: #35815b;
+  --color-sidebar: #f8faf8;
+  --color-sidebar-foreground: #18231d;
+  --color-sidebar-accent: #e3f2e8;
+  --color-sidebar-accent-foreground: #145b39;
+  --color-sidebar-border: #dfe5e1;
+  --color-sidebar-ring: #35815b;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground text-sm;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  [data-slot="field"] [data-slot="native-select-wrapper"] {
+    width: 100%;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #label,
+  #label * {
+    visibility: visible;
+  }
+  #label {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}

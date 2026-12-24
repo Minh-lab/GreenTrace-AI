@@ -1,0 +1,1 @@
+"""GreenTrace CPU inference service."""

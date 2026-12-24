@@ -943,15 +943,21 @@ def extract_page_map(docx_path, toc_entries, fig_entries, tbl_entries):
     page_info = []
     for p in raw_pages:
         lines = [ln.strip() for ln in p.splitlines() if ln.strip()]
-        pnum = lines[-1] if lines else ""
+        pnum = next((ln for ln in reversed(lines) if re.fullmatch(r"\d+|[ivxlcdm]+", ln)), "")
         page_info.append((pnum, lines, " ".join(lines)))
 
-    # Xác định ranh giới Section 3 (trang đầu có "CHƯƠNG 1 " và số trang là "1")
+    # Xác định ranh giới Section 3 (trang đầu có "CHƯƠNG 1 " và có số trang "1")
     sec3_idx = next(
         (i for i, (pn, lns, _) in enumerate(page_info)
-         if pn == "1" and any(ln.startswith("CHƯƠNG 1 ") for ln in lns)),
+         if (pn == "1" or "1" in lns) and any(ln.startswith("CHƯƠNG 1 ") for ln in lns)),
         0
     )
+
+    # Chuẩn hóa lại số trang cho Section 3 theo thứ tự trang vật lý (1, 2, 3, ...)
+    # để tránh lỗi pdftotext xếp nội dung bảng sau footer trên các trang có bảng
+    for i in range(sec3_idx, len(page_info)):
+        _, lns, joined = page_info[i]
+        page_info[i] = (str(i - sec3_idx + 1), lns, joined)
 
     pmap = {}
     # 1. Các mục Heading 1N ở phần mở đầu (trước sec3_idx, bỏ qua trang MỤC LỤC)

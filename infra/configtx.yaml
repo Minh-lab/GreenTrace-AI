@@ -1,0 +1,73 @@
+Organizations:
+  - &Orderer
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: crypto/ordererOrganizations/greentrace.local/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('OrdererMSP.admin')"}
+    OrdererEndpoints: ["orderer.greentrace.local:7050"]
+  - &CoopOrg
+    Name: CoopOrgMSP
+    ID: CoopOrgMSP
+    MSPDir: crypto/peerOrganizations/cooporg.greentrace.local/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('CoopOrgMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('CoopOrgMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('CoopOrgMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('CoopOrgMSP.peer')"}
+    AnchorPeers:
+      - {Host: peer0.cooporg.greentrace.local, Port: 7051}
+  - &SupplyOrg
+    Name: SupplyOrgMSP
+    ID: SupplyOrgMSP
+    MSPDir: crypto/peerOrganizations/supplyorg.greentrace.local/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('SupplyOrgMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('SupplyOrgMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('SupplyOrgMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('SupplyOrgMSP.peer')"}
+    AnchorPeers:
+      - {Host: peer0.supplyorg.greentrace.local, Port: 9051}
+  - &RegulatorOrg
+    Name: RegulatorOrgMSP
+    ID: RegulatorOrgMSP
+    MSPDir: crypto/peerOrganizations/regulatororg.greentrace.local/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('RegulatorOrgMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('RegulatorOrgMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('RegulatorOrgMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('RegulatorOrgMSP.peer')"}
+    AnchorPeers:
+      - {Host: peer0.regulatororg.greentrace.local, Port: 11051}
+Profiles:
+  GreenTrace:
+    Capabilities: {V2_0: true}
+    Policies: &policies
+      Readers: {Type: ImplicitMeta, Rule: ANY Readers}
+      Writers: {Type: ImplicitMeta, Rule: ANY Writers}
+      Admins: {Type: ImplicitMeta, Rule: MAJORITY Admins}
+    Orderer:
+      OrdererType: etcdraft
+      Addresses: ["orderer.greentrace.local:7050"]
+      EtcdRaft:
+        Consenters:
+          - Host: orderer.greentrace.local
+            Port: 7050
+            ClientTLSCert: crypto/ordererOrganizations/greentrace.local/orderers/orderer.greentrace.local/tls/server.crt
+            ServerTLSCert: crypto/ordererOrganizations/greentrace.local/orderers/orderer.greentrace.local/tls/server.crt
+      BatchTimeout: 1s
+      BatchSize: {MaxMessageCount: 10, AbsoluteMaxBytes: 10 MB, PreferredMaxBytes: 512 KB}
+      Organizations: [*Orderer]
+      Policies:
+        <<: *policies
+        BlockValidation: {Type: ImplicitMeta, Rule: ANY Writers}
+      Capabilities: {V2_0: true}
+    Application:
+      Organizations: [*CoopOrg, *SupplyOrg, *RegulatorOrg]
+      Capabilities: {V2_5: true}
+      Policies:
+        <<: *policies
+        LifecycleEndorsement: {Type: ImplicitMeta, Rule: MAJORITY Endorsement}
+        Endorsement: {Type: ImplicitMeta, Rule: MAJORITY Endorsement}

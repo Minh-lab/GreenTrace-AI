@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  orgMsp       String
+  unitId       String   @unique
+  unitName     String
+  createdAt    DateTime @default(now())
+}
+
+model BatchDetail {
+  batchId           String                   @id
+  vegetableType     String
+  originLocation    String
+  sowingDate        String
+  fertilizerLog     String
+  pesticideWaitDays Int
+  notes             String
+  gardenImageCid    String
+  cultivationHash   String
+  updatedAt         DateTime                 @updatedAt
+  events            BatchEventDetail[]
+  inspection        QualityInspectionDetail?
+  certificates      CertificateDetail[]
+}
+
+model BatchEventDetail {
+  id              Int         @id @default(autoincrement())
+  batchId         String
+  batch           BatchDetail @relation(fields: [batchId], references: [batchId])
+  eventType       String
+  payloadJson     Json
+  payloadHash     String
+  createdByUnitId String
+  createdAt       DateTime    @default(now())
+}
+
+model QualityInspectionDetail {
+  id                Int         @id @default(autoincrement())
+  batchId           String      @unique
+  batch             BatchDetail @relation(fields: [batchId], references: [batchId])
+  aiGrade           String
+  finalGrade        String
+  qualityScore      Float
+  confidence        Float
+  probabilitiesJson Json
+  modelName         String
+  modelVersion      String
+  weightsSha256     String
+  imageCid          String
+  gradcamCid        String
+  isOverridden      Boolean
+  overrideReason    String?
+  detailHash        String
+  createdAt         DateTime    @default(now())
+}
+
+model CertificateDetail {
+  id         Int         @id @default(autoincrement())
+  batchId    String
+  batch      BatchDetail @relation(fields: [batchId], references: [batchId])
+  certType   String
+  certNumber String
+  validUntil String
+  notes      String
+  pdfCid     String
+  certHash   String
+  createdAt  DateTime    @default(now())
+
+  @@unique([batchId, certNumber])
+}

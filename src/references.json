@@ -82,22 +82,6 @@
     "pages": "1-12",
     "year": 2018
   },
-  "nakamoto2008": {
-    "type": "online",
-    "authors": ["S. Nakamoto"],
-    "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
-    "url": "https://bitcoin.org/bitcoin.pdf",
-    "year": 2008,
-    "accessed": "Nov. 23, 2026"
-  },
-  "buterin2014": {
-    "type": "online",
-    "authors": ["V. Buterin"],
-    "title": "Ethereum: A Next-Generation Smart Contract and Decentralized Application Platform",
-    "url": "https://ethereum.org/en/whitepaper/",
-    "year": 2014,
-    "accessed": "Nov. 23, 2026"
-  },
   "androulaki2018": {
     "type": "conference",
     "authors": ["E. Androulaki", "A. Barger", "V. Bortnikov", "C. Cachin"],

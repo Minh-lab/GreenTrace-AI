@@ -1,6 +1,6 @@
 # Cơ sở lý thuyết
 
-Để xây dựng mô hình truy xuất nguồn gốc và phân loại chất lượng phù hợp cho chuỗi rau củ quy mô nhỏ, tôi hệ thống hóa các khái niệm nền tảng về truy xuất thực phẩm, công nghệ Blockchain, lưu trữ ngoài chuỗi, mã QR và trí tuệ nhân tạo (Artificial Intelligence, AI) trong phân loại nông sản. Bên cạnh đó, việc khảo sát các nền tảng và công trình nghiên cứu đi trước giúp nhận diện rõ những khoảng trống kỹ thuật cần giải quyết.
+Để xây dựng mô hình truy xuất nguồn gốc và phân loại chất lượng phù hợp cho chuỗi rau củ quy mô nhỏ, tôi hệ thống hóa các kiến thức nền tảng gắn trực tiếp với ngăn xếp công nghệ mà hệ thống triển khai gồm Blockchain liên minh, lưu trữ ngoài chuỗi với IPFS và PostgreSQL, mã QR, nền tảng Hyperledger Fabric 2.5 LTS và trí tuệ nhân tạo (Artificial Intelligence, AI) trong phân loại ngoại quan nông sản. Cuối chương, tôi tổng quan các công trình nghiên cứu liên quan nhằm làm rõ những khoảng trống kỹ thuật cần giải quyết.
 
 ## Truy xuất nguồn gốc thực phẩm và rau củ
 
@@ -28,170 +28,157 @@ Hiện nay, nhiều chuỗi rau củ quy mô nhỏ vẫn ghi chép bằng sổ g
 
 ## Công nghệ Blockchain
 
-Trước khi chọn giải pháp kỹ thuật cho bài toán trên, cần nắm rõ cách tổ chức dữ liệu, cơ chế thống nhất giữa các máy chủ, hợp đồng thông minh, phân loại mạng và giới hạn thực tế của Blockchain.
+Để giải quyết các hạn chế về niềm tin và nguy cơ sửa đổi dữ liệu sau khi ghi, tôi trình bày các khái niệm cốt lõi của Blockchain gắn trực tiếp với mô hình mạng liên minh mà hệ thống áp dụng gồm cấu trúc sổ cái phân tán, đồng thuận Raft, hợp đồng thông minh, đặc trưng mạng có phân quyền và giới hạn thực tế.
 
 ### Khái niệm và cấu trúc sổ cái phân tán
 
-Blockchain là một sổ cái phân tán (distributed ledger) chạy trên nhiều máy tính (node) cùng kết nối trong mạng, trong đó dữ liệu được gom thành từng khối (block) nối tiếp nhau theo thời gian. Công nghệ này xuất hiện lần đầu trong bài viết của Satoshi Nakamoto (người công bố sách trắng Bitcoin, đặt nền móng cho công nghệ Blockchain) năm 2008 và sau đó được mở rộng sang nhiều lĩnh vực quản lý chuỗi cung ứng.
-
-Độ an toàn của Blockchain dựa vào hàm băm mật mã (hash), cây Merkle và chữ ký số. Mỗi khối lưu thời gian tạo khối, mã tóm tắt các giao dịch (gốc cây Merkle) và giá trị băm của khối liền trước.
+Blockchain là một sổ cái phân tán (distributed ledger) vận hành trên nhiều nút mạng (node) thuộc các tổ chức độc lập, trong đó dữ liệu giao dịch được gom thành từng khối (block) nối tiếp nhau theo thời gian. Độ an toàn của sổ cái dựa trên ba nền tảng mật mã gồm hàm băm SHA-256, cây Merkle và chữ ký số. Mỗi khối lưu dấu thời gian, mã tóm tắt các giao dịch trong khối (gốc cây Merkle) và giá trị băm của khối liền trước.
 
 ![Cấu trúc liên kết khối và cây Merkle trong sổ cái Blockchain (Nguồn: Matthäus Wander, Wikimedia Commons, CC BY-SA 3.0)](../../assets/minh-hoa/chuong-2/wikimedia-blockchain-block.png){#fig:cau-truc-blockchain width=14.5}
 
-Như thể hiện ở hình @fig:cau-truc-blockchain, mỗi khối (Block 10, Block 11, Block 12) đều gắn với khối trước thông qua trường `Prev_Hash`, trong khi các giao dịch (`Tx0` đến `Tx3`) được băm gom lên gốc `Tx_Root`. Nếu một bên tự ý sửa thông tin ở khối cũ, giá trị băm của khối đó lập tức thay đổi và không còn khớp với các khối phía sau. Nhờ bản sao sổ cái được lưu đồng bộ trên nhiều máy của các bên độc lập, mọi hành vi chỉnh sửa trái phép dữ liệu quá khứ đều dễ dàng bị phát hiện. Với chuỗi cung ứng rau củ, cơ chế chỉ cho phép ghi mới mà không sửa dữ liệu cũ giúp giữ nguyên lịch sử canh tác, phân loại và kiểm định sau khi đã công bố.
+Như thể hiện ở hình @fig:cau-truc-blockchain, mỗi khối (Block 10, Block 11, Block 12) đều liên kết chặt với khối trước thông qua trường `Prev_Hash`, còn các giao dịch (`Tx0` đến `Tx3`) được băm gom lên gốc `Tx_Root`. Nếu một bên tự ý sửa nội dung ở khối cũ, giá trị băm của khối đó lập tức thay đổi và không còn khớp với chuỗi khối phía sau. Do bản sao sổ cái được lưu đồng bộ tại nhiều tổ chức độc lập, mọi chỉnh sửa trái phép dữ liệu quá khứ đều bị phát hiện ngay. Trong bài toán rau củ, cơ chế chỉ ghi nối tiếp mà không sửa đè giúp bảo toàn lịch sử canh tác, bàn giao, phân loại chất lượng và kiểm định sau khi đã xác nhận.
 
-### Cơ chế đồng thuận và hợp đồng thông minh
+### Cơ chế đồng thuận Raft và hợp đồng thông minh
 
-Vì không có máy chủ trung tâm quyết định dữ liệu nào đúng, các nút trong mạng Blockchain cần cơ chế đồng thuận (consensus mechanism) để thống nhất bản ghi chung. Các mạng mở như Bitcoin dùng cơ chế đào khối (Proof of Work, PoW) tốn nhiều điện năng và xử lý chậm. Ngược lại, các mạng dành cho doanh nghiệp ưu tiên những cơ chế gọn nhẹ như Raft hoặc PBFT để xác nhận giao dịch nhanh và tiết kiệm tài nguyên.
+Vì sổ cái không phụ thuộc vào một máy chủ trung tâm duy nhất, các nút mạng cần một cơ chế đồng thuận (consensus mechanism) để thống nhất thứ tự và tính hợp lệ của các khối mới. Đối với mạng doanh nghiệp có danh tính xác thực, **cơ chế đồng thuận Raft** được ưu tiên nhờ thiết kế gọn nhẹ theo mô hình bầu chọn nút lãnh đạo (leader) để sắp xếp giao dịch và sao chép nhật ký sang các nút theo sau (follower). Raft không yêu cầu đào khối tốn điện năng, đạt độ trễ xác nhận thấp và vẫn tiếp tục hoạt động bình thường khi một phần nút gặp sự cố ngừng máy.
 
-Hợp đồng thông minh (smart contract) là đoạn chương trình lưu trên sổ cái và tự động thực thi khi đủ điều kiện đặt trước, được phổ biến từ nền tảng Ethereum của Vitalik Buterin (lập trình viên và nhà đồng sáng lập Ethereum). Trong Hyperledger Fabric (nền tảng sổ cái phân tán mã nguồn mở, có cấp phép, được thiết kế cho doanh nghiệp thuộc hệ sinh thái Linux), phần này gọi là chaincode và viết được bằng các ngôn ngữ phổ biến như Go, Java hoặc TypeScript. Với truy xuất nguồn gốc rau củ, hợp đồng thông minh giúp kiểm tra đúng tổ chức mới được ghi dữ liệu, chặn sai sót trình tự (chẳng hạn không cho đóng gói nếu lô rau chưa qua phân loại đạt chuẩn) và tự động khóa hoặc gắn cờ thu hồi khi có kết quả kiểm định không đạt.
+Song song với đồng thuận, **hợp đồng thông minh (smart contract)** là chương trình được triển khai trực tiếp trên sổ cái và tự động thực thi khi các điều kiện nghiệp vụ được đáp ứng. Trên nền tảng Hyperledger Fabric, hợp đồng thông minh được gọi là **chaincode** và có thể phát triển bằng **TypeScript** để đồng bộ ngôn ngữ với tầng máy chủ ứng dụng web. Trong chuỗi cung ứng rau củ, hợp đồng thông minh đảm nhận vai trò kiểm tra quyền ghi theo từng tổ chức, chặn sai sót trình tự (không cho đóng gói khi lô hàng chưa qua phân loại đạt chuẩn), kiểm soát giới hạn khối lượng và khóa ngay lô hàng khi cơ quan kiểm định phát lệnh thu hồi.
 
-### Phân loại mạng Blockchain
+### Mô hình mạng Blockchain liên minh có phân quyền
 
-Dựa vào quyền tham gia mạng và quyền xem dữ liệu, Blockchain chia thành ba loại: công khai (Public), riêng tư (Private) và liên minh có phân quyền (Consortium).
+Hệ thống áp dụng mô hình **Blockchain liên minh có phân quyền (Consortium Blockchain)**, trong đó chỉ các tổ chức đã được xác thực danh tính mới có quyền tham gia mạng và ghi giao dịch lên sổ cái. So với mạng công khai ẩn danh dễ lộ thông tin và phát sinh phí giao dịch biến động, hoặc mạng nội bộ do một đơn vị duy nhất nắm quyền nên thiếu tính tin cậy chéo, mô hình liên minh cân bằng tốt cả yêu cầu minh bạch lẫn khả năng kiểm soát chi phí.
 
-Table: So sánh ba loại hình mạng Blockchain {#tbl:phan-loai-blockchain}
-| Tiêu chí | Public Blockchain | Private Blockchain | Consortium Blockchain |
-|---|---|---|---|
-| Ai được tham gia mạng | Mở cho bất kỳ ai trên Internet | Chỉ một tổ chức duy nhất quản lý | Nhóm các đơn vị đã xác thực cùng tham gia |
-| Quyền xem dữ liệu | Mọi giao dịch đều công khai | Chỉ nội bộ tổ chức xem được | Phân quyền theo vai trò và kênh riêng |
-| Cơ chế đồng thuận | PoW, PoS (tốn tài nguyên) | Gọn nhẹ trong nội bộ | Raft, PBFT (nhanh, ít tốn tài nguyên) |
-| Tốc độ xử lý | Chậm, độ trễ cao | Nhanh, độ trễ thấp | Nhanh, độ trễ thấp |
-| Chi phí giao dịch | Có phí giao dịch (gas) biến động | Không có phí tiền mã hóa | Không có phí tiền mã hóa, chia sẻ phí máy chủ |
-
-Từ bảng @tbl:phan-loai-blockchain có thể thấy Public Blockchain khó áp dụng cho rau củ quy mô nhỏ vì phí giao dịch thay đổi liên tục và dễ lộ thông tin kinh doanh, còn Private Blockchain do một đơn vị nắm toàn quyền lại không tạo được sự tin tưởng chung. Trong khi đó, Consortium Blockchain cân bằng được cả hai yếu tố: nhiều đơn vị cùng giám sát dữ liệu nhưng vẫn kiểm soát được quyền truy cập và ổn định chi phí vận hành.
+Trong bối cảnh chuỗi rau củ quy mô vừa và nhỏ, Blockchain liên minh mang lại ba lợi thế trực tiếp: không sử dụng tiền mã hóa nên chi phí vận hành ổn định; phân quyền rõ ràng theo vai trò của từng tổ chức (hợp tác xã, đơn vị sơ chế – phân phối và cơ quan kiểm định); và cho phép chia sẻ hạ tầng nút mạng ở cấp tổ chức thay vì buộc từng hộ nông dân tự đầu tư máy chủ.
 
 ### Vai trò và giới hạn của Blockchain trong truy xuất rau củ
 
-Khi đánh giá ứng dụng của Blockchain vào chuỗi cung ứng rau củ, cần xem xét khách quan cả lợi ích lẫn giới hạn thực tế. Công nghệ này phát huy hiệu quả rõ rệt trong việc ngăn chặn sửa đổi dữ liệu sau khi ghi, tạo sổ cái dùng chung giữa các bên có mức độ tin cậy hạn chế và rút ngắn đáng kể thời gian truy tìm khi xảy ra sự cố an toàn thực phẩm.
+Khi áp dụng Blockchain vào chuỗi cung ứng rau củ, cần nhìn nhận khách quan cả giá trị mang lại lẫn giới hạn thực tế. Công nghệ này phát huy hiệu quả rõ rệt trong việc ngăn chặn sửa đổi dữ liệu sau khi ghi, tạo sổ cái dùng chung đáng tin cậy giữa nhiều tổ chức và rút ngắn đáng kể thời gian truy ngược nguồn gốc khi xảy ra sự cố an toàn thực phẩm.
 
-Tuy nhiên, Blockchain không giải quyết được mọi vấn đề. Công nghệ này chỉ bảo đảm dữ liệu **sau khi đã đưa lên chuỗi** không bị thay đổi, chứ không thể tự kiểm tra tính đúng đắn của thông tin nhập vào ban đầu, cũng không tự ngăn chặn được hành vi đánh tráo sản phẩm hay sao chép tem QR ngoài thực tế. Bên cạnh đó, hệ thống vẫn cần quy trình làm việc rõ ràng, cơ chế đối chiếu độc lập và động lực tham gia từ các bên mới có thể vận hành bền vững.
+Tuy nhiên, Blockchain không giải quyết được mọi vấn đề. Công nghệ này chỉ bảo đảm dữ liệu **sau khi đã đưa lên chuỗi** không bị thay đổi, không tự kiểm tra được tính đúng đắn của thông tin nhập vào ban đầu và không tự ngăn được hành vi đánh tráo vật lý hay sao chép tem mã QR ngoài thực tế. Vì vậy, sổ cái cần kết hợp chặt với quy trình xác nhận chéo giữa các bên và cơ chế hậu kiểm độc lập.
 
-## Lưu trữ on-chain/off-chain, IoT và mã QR
+## Lưu trữ ngoài chuỗi và mã QR
 
-Để vận hành gọn nhẹ trong điều kiện nguồn lực hạn chế của chuỗi cung ứng nhỏ, Blockchain cần đi kèm với kho lưu trữ ngoài chuỗi, nhãn mã QR và phương án thu thập dữ liệu phù hợp.
+Do đặc thù sổ cái phân tán không phù hợp để lưu trực tiếp ảnh độ phân giải cao hay tài liệu PDF dung lượng lớn, hệ thống kết hợp lưu trữ ngoài chuỗi (IPFS và PostgreSQL) cùng tem mã QR để vừa bảo đảm tốc độ tra cứu, vừa kiểm chứng được tính nguyên vẹn của hồ sơ.
 
-### Mô hình lưu trữ kết hợp on-chain và off-chain với IPFS
+### Lưu trữ kết hợp on-chain và off-chain với IPFS và PostgreSQL
 
-Trong các hệ thống ứng dụng Blockchain, lưu trữ dữ liệu được chia thành hai hình thức cơ bản là lưu trữ trên chuỗi (on-chain) và lưu trữ ngoài chuỗi (off-chain). **Lưu trữ on-chain** là việc ghi dữ liệu trực tiếp vào các khối của sổ cái Blockchain; dữ liệu này được sao chép trên tất cả các nút mạng và có tính bất biến cao, nhưng bị giới hạn về dung lượng cũng như tốc độ xử lý. Ngược lại, **lưu trữ off-chain** là việc giữ các tệp dữ liệu dung lượng lớn (như ảnh chụp vườn rau, ảnh mẫu kiểm tra chất lượng, bản quét chứng nhận VietGAP, nhật ký chi tiết) trên hệ thống lưu trữ bên ngoài sổ cái, còn trên Blockchain chỉ lưu đường dẫn và giá trị băm để kiểm chứng toàn vẹn.
+Trong kiến trúc hệ thống, dữ liệu được tách thành hai lớp lưu trữ là trên chuỗi (on-chain) và ngoài chuỗi (off-chain). **Lưu trữ on-chain** chỉ ghi các thông tin lõi gọn nhẹ (mã lô, trạng thái, dấu thời gian, chữ ký xác nhận, kết quả phân loại chất lượng) cùng giá trị băm kiểm chứng để bảo đảm tốc độ đóng khối và tính bất biến. **Lưu trữ off-chain** giữ toàn bộ dữ liệu dung lượng lớn và dữ liệu phục vụ truy vấn nhanh trên hai thành phần bổ trợ nhau:
 
-Một giải pháp lưu trữ off-chain phổ biến là Hệ thống Tệp Liên hành tinh (InterPlanetary File System, IPFS) do Juan Benet (nhà khoa học máy tính, người sáng lập Protocol Labs và thiết kế IPFS) đề xuất năm 2014. Đây là hệ thống lưu trữ tệp phân tán ngang hàng, trong đó mỗi tệp được định danh bằng chính giá trị băm mật mã sinh ra từ nội dung của nó, gọi là mã định danh nội dung (Content Identifier, CID). Nếu nội dung tệp bị chỉnh sửa dù chỉ một ký tự, mã CID tương ứng sẽ thay đổi hoàn toàn.
+- **Hệ thống Tệp Liên hành tinh (InterPlanetary File System, IPFS):** Do Juan Benet đề xuất năm 2014, IPFS là kho lưu trữ tệp phân tán định danh theo nội dung. Mỗi tệp ảnh chụp vườn rau, ảnh mẫu phân loại AI, bản đồ nhiệt Grad-CAM hay bản quét chứng nhận VietGAP khi đưa lên IPFS sẽ nhận một mã định danh nội dung (Content Identifier, CID) sinh ra trực tiếp từ giá trị băm của tệp; nếu nội dung tệp bị sửa dù chỉ một byte, mã CID sẽ thay đổi hoàn toàn.
+- **Cơ sở dữ liệu quan hệ PostgreSQL:** Lưu trữ tài khoản người dùng, nhật ký canh tác chi tiết, ghi chú vận chuyển và thông tin chỉ mục phục vụ tìm kiếm, lọc và tổng hợp nhanh trên ứng dụng web. Để tránh rủi ro sửa lén dữ liệu trong cơ sở dữ liệu quan hệ, mỗi bản ghi chi tiết đều được chuẩn hóa định dạng và băm bằng hàm **SHA-256** để lưu giá trị băm gốc lên sổ cái Blockchain.
 
 ![Cơ chế kết nối lưu trữ on-chain trên Blockchain và off-chain trên IPFS (Nguồn: Prashar et al., 2020)](../../assets/minh-hoa/chuong-2/mdpi-sust2020-fig2.png){#fig:onchain-offchain width=14.5}
 
-Theo hình @fig:onchain-offchain, hợp đồng thông minh trên Blockchain chỉ lưu giá trị băm dữ liệu (`Data hash`) và địa chỉ băm IPFS (`IPFS hash`) của từng sự kiện thay vì lưu toàn bộ tệp gốc. Phía ngoài chuỗi trên IPFS, dữ liệu có thể tách rõ thành phần công khai không mã hóa dành cho người tiêu dùng (như ảnh vườn trồng, ảnh phân loại chất lượng, ngày thu hoạch) và phần dữ liệu nhạy cảm được mã hóa kèm khóa riêng dành cho các đối tác được cấp quyền. Cách tách này vừa giữ sổ cái gọn nhẹ, vừa bảo đảm khả năng kiểm tra tính nguyên vẹn của tài liệu gốc.
+Như minh họa ở hình @fig:onchain-offchain, hợp đồng thông minh trên Blockchain chỉ lưu giá trị băm dữ liệu (`Data hash`) và mã định danh IPFS (`IPFS hash`) của từng sự kiện thay vì lưu toàn bộ tệp gốc. Khi người tiêu dùng hoặc cơ quan quản lý tra cứu, hệ thống tự động tải dữ liệu chi tiết từ PostgreSQL và tệp minh chứng từ IPFS, tính lại giá trị băm SHA-256 rồi so khớp với giá trị lưu trên sổ cái để xác nhận hồ sơ còn nguyên vẹn hay đã bị chỉnh sửa.
 
-### Vai trò của mã QR và cảm biến IoT
+### Vai trò của mã QR trong truy xuất nguồn gốc
 
-Để gắn mỗi sản phẩm ngoài thực tế với hồ sơ số trên hệ thống, các chuỗi cung ứng thường sử dụng mã QR vì có chi phí in ấn thấp, đáp ứng Tiêu chuẩn Quốc gia (TCVN) 13275:2020 về nhãn chứa mã truy xuất và người tiêu dùng có thể dễ dàng quét bằng điện thoại thông minh phổ thông.
-
-Đối với việc theo dõi điều kiện bảo quản, Internet vạn vật (Internet of Things, IoT) dùng cảm biến để tự động đo nhiệt độ và độ ẩm trên xe lạnh, giảm thao tác nhập tay. Tuy nhiên, do vốn đầu tư của hộ nông dân và HTX nhỏ còn hạn chế, mô hình ở Chương 3 chọn mã QR cùng ứng dụng web và thiết bị di động phổ thông làm phương thức thu thập chính, còn cảm biến IoT chỉ dừng ở hướng mở rộng cho khâu vận chuyển về sau.
+Để liên kết trực tiếp từng gói rau vật lý ngoài thị trường với hồ sơ số trên sổ cái, hệ thống sử dụng nhãn mã QR in trên bao bì. Mã QR đáp ứng Tiêu chuẩn Quốc gia (TCVN) 13275:2020 về vật mang dữ liệu truy xuất, có chi phí in ấn rất thấp phù hợp với rau củ giá trị nhỏ và cho phép người tiêu dùng quét trực tiếp bằng camera điện thoại thông minh để mở trang tra cứu trên trình duyệt mà không cần cài đặt ứng dụng riêng hay đăng nhập tài khoản.
 
 ### Bài toán dữ liệu đầu vào và vấn đề Oracle
 
-Thách thức lớn nhất khi đưa Blockchain vào chuỗi cung ứng thực tế là chất lượng dữ liệu đầu vào, thường được biết đến qua bài toán Oracle (mâu thuẫn giữa nhu cầu kết nối hợp đồng thông minh với dữ liệu thế giới thực). Bản thân Blockchain không thể tự quan sát thế giới bên ngoài để biết lô rau có còn tươi hay có tuân thủ thời gian cách ly thuốc trừ sâu hay không, mọi thông tin đều phải đi qua nguồn trung gian gọi là oracle (người nhập liệu, cảm biến hoặc dịch vụ phần mềm). Nếu dữ liệu đưa vào ban đầu đã sai, Blockchain vẫn lưu giữ nguyên thông tin sai đó.
+Thách thức lớn nhất khi đưa Blockchain vào chuỗi cung ứng thực tế là chất lượng dữ liệu đầu vào, thường gọi là bài toán Oracle (mâu thuẫn giữa sổ cái số khép kín với dữ liệu thế giới thực). Bản thân Blockchain không thể tự quan sát để biết lô rau có đúng khối lượng hay tuân thủ đủ thời gian cách ly thuốc bảo vệ thực vật hay không; nếu dữ liệu nhập ban đầu đã sai, sổ cái vẫn lưu cố định thông tin sai đó.
 
-Dù vậy, nghiên cứu của Giulio Caldarelli (nhà nghiên cứu về quản trị kinh doanh và công nghệ Blockchain tại Đại học Verona, Ý) cho thấy rủi ro này giảm đi đáng kể trong mạng có phân quyền. Khi mọi đơn vị tham gia đều có danh tính rõ ràng, chịu sự xác nhận chéo từ đối tác kế tiếp và có thêm bằng chứng trực quan kèm theo, khả năng cố tình khai gian sẽ thấp hơn nhiều so với mạng công khai ẩn danh.
+Theo nghiên cứu của Caldarelli (2020), rủi ro này giảm đi đáng kể trong mạng có phân quyền. Khi mọi tổ chức tham gia đều có danh tính xác thực, chịu sự kiểm tra và ký xác nhận chéo từ đối tác nhận hàng kế tiếp, đồng thời bổ sung bằng chứng hình ảnh ngoại quan đã khóa toàn vẹn, khả năng cố tình khai báo gian dối sẽ bị thu hẹp hơn nhiều so với hệ thống ẩn danh hoặc đơn phương công bố.
 
-## Các nền tảng Blockchain liên quan
+## Nền tảng Hyperledger Fabric 2.5 LTS
 
-Trong lĩnh vực truy xuất nguồn gốc nông sản, Ethereum và hệ sinh thái Hyperledger là hai nhóm nền tảng được nghiên cứu và áp dụng rộng rãi nhất.
+Trong số các công nghệ sổ cái phân tán hiện nay, hệ thống lựa chọn triển khai trên **Hyperledger Fabric 2.5 LTS** — phiên bản hỗ trợ dài hạn của nền tảng Blockchain phân quyền mã nguồn mở do Linux Foundation phát triển dành cho bài toán doanh nghiệp và chuỗi cung ứng.
 
-### Nền tảng Ethereum
+### Kiến trúc và quy trình xử lý giao dịch
 
-Ethereum là nền tảng Blockchain công khai mã nguồn mở phổ biến nhất hỗ trợ hợp đồng thông minh bằng ngôn ngữ Solidity. Điểm mạnh của Ethereum là cộng đồng lập trình lớn và hệ thống công cụ phát triển sẵn có. Tuy nhiên, khi áp dụng mạng chính Ethereum cho chuỗi rau củ nhỏ, phí giao dịch (gas) tăng giảm thất thường theo thị trường tiền mã hóa và việc mọi dữ liệu đều hiển thị công khai gây khó khăn cho việc bảo vệ thông tin kinh doanh cũng như kiểm soát chi phí.
+Hyperledger Fabric được thiết kế theo kiến trúc mô-đun cho phép tách biệt rõ vai trò giữa các thành phần hạ tầng:
 
-### Nền tảng Hyperledger Fabric và giải pháp IBM Food Trust
+- **Dịch vụ quản lý định danh tổ chức (Membership Service Provider, MSP):** Cấp và xác thực chứng thư số X.509 cho từng tổ chức và từng đơn vị tham gia, giúp hợp đồng thông minh xác định chính xác ai là người gọi giao dịch.
+- **Nút mạng (Peer) và cơ sở dữ liệu trạng thái CouchDB:** Mỗi tổ chức vận hành nút Peer giữ bản sao sổ cái đồng bộ và thực thi hợp đồng thông minh; trạng thái hiện tại của các lô rau được lưu dạng tài liệu JSON trên CouchDB để hỗ trợ truy vấn linh hoạt.
+- **Cụm sắp xếp giao dịch (Orderer) dùng đồng thuận Raft:** Tiếp nhận các giao dịch đã được xác nhận chữ ký, sắp xếp theo thứ tự nhất quán và đóng thành khối mới để phân phối đồng bộ tới toàn bộ nút Peer trong kênh dùng chung (`Channel`).
 
-Hyperledger Fabric là nền tảng Blockchain có phân quyền mã nguồn mở do Linux Foundation phát triển, hướng tới các bài toán doanh nghiệp và chuỗi cung ứng. Nền tảng này áp dụng quy trình xử lý ba bước (chạy thử giao dịch, sắp xếp thứ tự rồi mới ghi vào sổ cái) giúp hệ thống đạt thông lượng ổn định và dễ mở rộng. Ba ưu điểm nổi bật của Hyperledger Fabric gồm: quản lý tài khoản xác thực theo từng tổ chức (Membership Service Provider, MSP), hỗ trợ kênh riêng (Channels) để phân tách phạm vi dữ liệu giữa các nhóm đối tác, và hoạt động không cần tiền mã hóa.
+Thay vì buộc mọi nút cùng chạy lại giao dịch theo trình tự cố định dễ gây nghẽn, Hyperledger Fabric áp dụng quy trình ba bước **Thực thi – Sắp xếp – Xác nhận (Execute – Order – Validate)**: ứng dụng gửi đề nghị giao dịch để nút Peer chạy thử hợp đồng thông minh và ký chứng thực, sau đó cụm Orderer sắp xếp giao dịch vào khối, cuối cùng mọi nút Peer kiểm tra tính hợp lệ của chữ ký và ghi nhận khối vào sổ cái. Hiệu quả thực tế của nền tảng này đã được chứng minh qua hệ thống IBM Food Trust do Walmart và IBM thử nghiệm cho nông sản tươi, giúp rút ngắn thời gian truy tìm nguồn gốc một lô xoài từ khoảng 7 ngày xuống còn 2,2 giây.
 
-Ở phiên bản ổn định dài hạn **Hyperledger Fabric 2.5 LTS**, kiến trúc kết nối ứng dụng được tinh gọn đáng kể nhờ cơ chế **Fabric Gateway**. Thay vì buộc ứng dụng máy khách phải tự thu thập chữ ký xác thực từ từng nút mạng và gửi tới cụm sắp xếp giao dịch như trước đây, ứng dụng chỉ cần kết nối tới một nút peer đóng vai trò cổng Gateway; nút này sẽ tự điều phối quy trình thực thi, gom chữ ký và cam kết khối. Bên cạnh đó, Fabric 2.5 LTS hỗ trợ xây dựng hợp đồng thông minh (chaincode) linh hoạt bằng nhiều ngôn ngữ phổ biến, bao gồm **TypeScript**, giúp đồng bộ công nghệ với các máy chủ ứng dụng web hiện đại.
+### Hợp đồng thông minh TypeScript và kết nối Fabric Gateway
 
-Ví dụ thực tế tiêu biểu xây dựng trên Hyperledger Fabric là hệ thống IBM Food Trust do Walmart và IBM thử nghiệm cho thịt lợn và xoài tươi. Kết quả cho thấy thời gian tìm nguồn gốc một lô xoài giảm từ khoảng 7 ngày xuống còn 2,2 giây. Dù IBM Food Trust thiết kế cho các tập đoàn lớn với chi phí thuê bao cao, kiến trúc lõi của Hyperledger Fabric vẫn phù hợp để tinh gọn cho nhóm HTX và đơn vị phân phối quy mô nhỏ.
+Phiên bản **Hyperledger Fabric 2.5 LTS** mang lại hai cải tiến quan trọng giúp đơn giản hóa việc triển khai cho chuỗi cung ứng quy mô nhỏ:
 
-### So sánh các nền tảng tiềm năng
-
-Bên cạnh Ethereum và Hyperledger Fabric, Hyperledger Sawtooth cũng xuất hiện trong một số thử nghiệm kết hợp cảm biến IoT nông nghiệp.
-
-Table: So sánh một số nền tảng Blockchain cho truy xuất nguồn gốc {#tbl:so-sanh-nen-tang}
-| Tiêu chí | Ethereum (mạng chính) | Hyperledger Fabric 2.5 LTS | Hyperledger Sawtooth |
-|---|---|---|---|
-| Loại mạng | Công khai (Public) | Liên minh phân quyền (Consortium) | Liên minh / Tư nhân |
-| Quản lý tài khoản | Địa chỉ ví ẩn danh | Tài khoản xác thực theo từng tổ chức (MSP) | Phân quyền theo khóa mạng |
-| Bảo mật dữ liệu riêng | Công khai toàn mạng | Hỗ trợ phân quyền và kênh riêng (Channels) | Hỗ trợ ở mức hạn chế hơn |
-| Phí giao dịch | Phí gas biến động | Không có phí tiền mã hóa | Không có phí tiền mã hóa |
-| Ngôn ngữ lập trình | Solidity, Vyper | Go, Java, TypeScript / Node.js (Chaincode) | Python, Go, Rust, JavaScript |
-| Mức độ ứng dụng thực tế | Cao trong nghiên cứu | Rất cao (IBM Food Trust và nhiều dự án) | Trung bình, chủ yếu thử nghiệm |
-
-Bảng @tbl:so-sanh-nen-tang cho thấy Hyperledger Fabric đáp ứng tốt các yêu cầu về quản lý danh tính tổ chức, kiểm soát dữ liệu, không tốn phí tiền mã hóa và hỗ trợ kết nối gọn nhẹ qua Fabric Gateway cho hệ thống truy xuất nông sản.
+- **Cơ chế kết nối Fabric Gateway:** Trước đây, ứng dụng máy khách phải tự kết nối tới nhiều nút Peer để thu thập chữ ký chứng thực rồi tự gửi sang cụm Orderer, làm mã nguồn kết nối rất phức tạp. Với Fabric Gateway tích hợp sẵn trong Fabric 2.5 LTS, máy chủ ứng dụng chỉ cần kết nối tới một nút Peer đại diện; nút này tự động điều phối quá trình mô phỏng, gom chữ ký chứng thực và cam kết khối vào sổ cái.
+- **Hợp đồng thông minh TypeScript theo cơ chế dịch vụ (CCAAS):** Fabric 2.5 LTS hỗ trợ viết chaincode bằng TypeScript và vận hành độc lập dưới dạng dịch vụ container (Chaincode-as-a-Service, CCAAS). Cách triển khai này giúp đồng bộ ngôn ngữ lập trình với máy chủ ứng dụng và giao diện web, đồng thời giúp hệ thống chạy ổn định trong môi trường Docker cục bộ mà không phụ thuộc cơ chế dựng container lồng nhau dễ phát sinh lỗi.
 
 ## Trí tuệ nhân tạo trong phân loại chất lượng rau củ
 
-Để khắc phục hạn chế của việc phân loại ngoại quan thủ công bằng mắt thường và bổ sung bằng chứng trực quan cho dữ liệu đầu vào, tôi tìm hiểu nhóm kỹ thuật thị giác máy tính gọn nhẹ kết hợp phương pháp giải thích mô hình.
+Để khắc phục sự thiếu nhất quán của việc phân loại ngoại quan bằng mắt thường và bổ sung bằng chứng hình ảnh cho hồ sơ lô rau, tôi tìm hiểu nhóm kỹ thuật thị giác máy tính gọn nhẹ cùng phương pháp giải thích kết quả mô hình.
 
-### Thị giác máy tính và mạng nơ-ron tích chập
+### Phân loại chất lượng rau củ bằng thị giác máy tính
 
-Trong phân loại nông sản tự động, thị giác máy tính dựa trên mạng nơ-ron tích chập (Convolutional Neural Network, CNN) cho phép trích xuất trực tiếp các đặc trưng bề mặt như màu sắc, độ tươi, vết thâm dập, héo úa hoặc dấu hiệu nấm mốc từ ảnh chụp mà không cần thiết kế thủ công các bộ lọc đặc trưng. Thay vì huấn luyện một mạng sâu từ đầu vốn đòi hỏi hàng chục nghìn ảnh và năng lực tính toán lớn, phương pháp **học chuyển giao (Transfer Learning)** tận dụng trọng số của mô hình đã được huấn luyện sẵn trên tập ảnh quy mô lớn, sau đó tinh chỉnh các lớp cuối trên tập ảnh rau củ mục tiêu. Cách làm này giúp rút ngắn thời gian huấn luyện và cải thiện khả năng tổng quát hóa khi số lượng ảnh thu thập tại địa phương còn hạn chế.
+Trong kiểm tra ngoại quan tự động, **mạng nơ-ron tích chập (Convolutional Neural Network, CNN)** cho phép máy tính học trực tiếp các dấu hiệu bề mặt từ ảnh chụp rau củ như độ đồng đều màu sắc, vết thâm dập, lá héo úa hoặc nấm mốc. Cách làm này thay thế việc thiết lập thủ công các ngưỡng màu cố định, vốn dễ sai lệch khi thay đổi chủng loại rau củ hoặc điều kiện ánh sáng tại kho sơ chế.
 
-Đối với các cơ sở sơ chế quy mô nhỏ vốn chỉ có máy tính cấu hình phổ thông, việc lựa chọn kiến trúc mạng gọn nhẹ là yếu tố quan trọng. **MobileNetV3** do Andrew Howard và các cộng sự đề xuất năm 2019 là một đại diện tiêu biểu, kết hợp tích chập tách biệt theo chiều sâu, cơ chế chú ý nhẹ theo kênh và hàm kích hoạt tối ưu phần cứng. Nhờ số lượng tham số ít và chi phí tính toán thấp, MobileNetV3 có thể thực hiện suy luận nhanh trên CPU phổ thông trong khi vẫn duy trì độ chính xác phân loại phù hợp cho bài toán phân hạng rau củ.
+Việc huấn luyện một mạng học sâu từ đầu thường cần hàng chục nghìn ảnh và máy chủ đồ họa chuyên dụng, vượt quá điều kiện của các cơ sở nông sản quy mô nhỏ. Phương pháp **học chuyển giao (Transfer Learning)** khắc phục hạn chế này theo hai bước: tận dụng một mô hình đã được huấn luyện sẵn trên tập ảnh tổng quát quy mô lớn, sau đó chỉ tinh chỉnh lại các lớp cuối trên tập ảnh rau củ mục tiêu. Nhờ đó, quá trình huấn luyện diễn ra nhanh hơn và mô hình vẫn duy trì độ ổn định khi số lượng ảnh thu thập tại địa phương còn giới hạn.
 
-Để đánh giá chất lượng mô hình phân loại một cách khách quan thay vì chỉ nhìn vào tỷ lệ đoán đúng chung, cần sử dụng bốn chỉ số tiêu chuẩn trên tập dữ liệu kiểm thử:
+Đối với cơ sở sơ chế chỉ trang bị máy tính phổ thông, kiến trúc mạng cần đủ gọn để chạy mượt mà không cần card đồ họa rời. **MobileNetV3** do Andrew Howard và các cộng sự đề xuất năm 2019 là lựa chọn phù hợp vì được tối ưu để cắt giảm số tham số và chi phí tính toán, giúp suy luận nhanh trực tiếp trên bộ xử lý trung tâm (CPU) phổ thông. Trong bài toán của đề tài, mô hình nhận đầu vào là ảnh chụp mẫu rau củ và tính ra xác suất sản phẩm ở trạng thái tươi hoặc hư hỏng; từ mức xác suất này, hệ thống quy đổi minh bạch theo ngưỡng định trước sang ba hạng chất lượng nghiệp vụ gồm Loại 1, Loại 2 và Loại bỏ.
 
-- **Độ chính xác tổng thể (Accuracy):** Tỷ lệ số ảnh được phân loại đúng trên tổng số ảnh kiểm thử; dễ theo dõi nhưng có thể gây hiểu nhầm nếu số lượng mẫu giữa các hạng mất cân bằng.
-- **Độ chuẩn xác (Precision):** Trong số các mẫu được mô hình dự đoán thuộc một hạng nhất định, tỷ lệ mẫu thực sự thuộc hạng đó; chỉ số này giúp đánh giá mức độ tránh báo nhầm.
-- **Độ phủ (Recall):** Trong số các mẫu thực sự thuộc một hạng, tỷ lệ mẫu được mô hình nhận diện đúng; với nhóm rau củ hư hỏng cần loại bỏ, độ phủ cao đặc biệt quan trọng để hạn chế để lọt sản phẩm kém chất lượng ra thị trường.
-- **Điểm F1 (F1-score):** Trung bình điều hòa giữa Precision và Recall, phản ánh sự cân bằng giữa việc tránh báo nhầm và tránh bỏ sót cho từng nhóm chất lượng.
+Để đánh giá chất lượng mô hình một cách khách quan trên tập ảnh kiểm thử thay vì chỉ dựa vào tỷ lệ đoán đúng chung, cần theo dõi đồng thời bốn chỉ số tiêu chuẩn được tóm tắt ở bảng @tbl:chi-so-ai.
 
-### Giải thích mô hình và giới hạn ứng dụng
+Table: Các chỉ số đánh giá mô hình phân loại chất lượng rau củ {#tbl:chi-so-ai}
+| Chỉ số | Ý nghĩa cốt lõi | Tác động thực tế với bài toán rau củ |
+|---|---|---|
+| Độ chính xác tổng thể (Accuracy) | Tỷ lệ số ảnh dự đoán đúng trên tổng số ảnh kiểm thử | Cho cái nhìn tổng quan, nhưng dễ gây hiểu nhầm nếu số lượng ảnh tươi và ảnh hỏng chênh lệch lớn |
+| Độ chuẩn xác (Precision) | Trong các ảnh được AI xếp vào một hạng, tỷ lệ ảnh thực sự thuộc hạng đó | Giúp đánh giá mức độ tránh báo nhầm rau tươi thành rau hỏng, hạn chế lãng phí hàng đạt chuẩn |
+| Độ phủ (Recall) | Trong các ảnh thực tế thuộc một hạng, tỷ lệ ảnh được AI phát hiện đúng | Đặc biệt quan trọng với nhóm rau hỏng để giảm nguy cơ bỏ lọt sản phẩm kém chất lượng ra thị trường |
+| Điểm F1 (F1-score) | Trung bình điều hòa kết hợp giữa Precision và Recall | Phản ánh sự cân bằng giữa tránh báo nhầm và tránh bỏ sót cho từng nhóm chất lượng |
 
-Một rào cản phổ biến khi đưa mạng nơ-ron sâu vào kiểm soát chất lượng thực phẩm là tính chất "hộp đen": người vận hành chỉ thấy nhãn phân hạng trả về mà không biết mô hình đã căn cứ vào vùng ảnh nào. Kỹ thuật bản đồ kích hoạt lớp có trọng số gradient **Grad-CAM** do Ramprasaath R. Selvaraju và các cộng sự giới thiệu năm 2017 giải quyết vấn đề này bằng cách tính mức độ đóng góp của các bản đồ đặc trưng cuối cùng lên lớp dự đoán, từ đó phủ một bản đồ nhiệt trực quan lên ảnh gốc. Nhờ khoanh nổi rõ các vùng dập nát, úng nước hoặc héo úa, Grad-CAM giúp nhân viên sơ chế dễ dàng kiểm chứng lại đề xuất của AI, đồng thời cung cấp minh chứng trực quan cho cơ quan kiểm định và người tiêu dùng.
+Bảng @tbl:chi-so-ai cho thấy mỗi chỉ số phản ánh một khía cạnh rủi ro khác nhau tại khâu sơ chế. Do mục tiêu bảo vệ người tiêu dùng ưu tiên không để lọt lô rau hư hỏng, chỉ số Recall trên nhóm rau hỏng và F1-score cần được theo dõi chặt chẽ song song với Accuracy.
 
-Tuy nhiên, cần nhận thức rõ giới hạn kỹ thuật của AI thị giác máy tính trong bài toán nông sản. Mô hình học sâu xử lý ảnh **chỉ đánh giá được chất lượng ngoại quan bề mặt** (như màu sắc, độ nguyên vẹn, vết hư hỏng nhìn thấy được), hoàn toàn **không thể phát hiện dư lượng thuốc bảo vệ thực vật, kim loại nặng hay nhiễm khuẩn vi sinh bên trong sản phẩm**. Ngoài ra, độ chính xác của mô hình vẫn chịu ảnh hưởng bởi điều kiện ánh sáng, góc chụp, phông nền và tính đại diện của mẫu chụp so với cả lô rau.
+### Giải thích bằng Grad-CAM, giới hạn và kết hợp Blockchain
 
-Khi kết hợp AI với Blockchain trong hệ thống tham khảo, hai công nghệ bổ trợ lẫn nhau theo hướng thực tế: mô hình AI tạo ra đánh giá khách quan kèm ảnh gốc và bản đồ nhiệt Grad-CAM, còn sổ cái Blockchain lưu cố định kết quả phân hạng cùng mã băm của các hình ảnh này. Cơ chế này không loại bỏ hoàn toàn rủi ro gian lận ngoài thực tế, nhưng tạo ra chuỗi bằng chứng trực quan khó bị thay thế để hỗ trợ giảm thiểu rủi ro bài toán dữ liệu đầu vào và phục vụ hậu kiểm, trong khi yếu tố an toàn hóa lý bên trong vẫn phải kết hợp với quy trình lấy mẫu và chứng nhận của cơ quan kiểm định.
+Một trở ngại lớn khi đưa học sâu vào kiểm soát thực phẩm là tính chất "hộp đen": người vận hành chỉ nhìn thấy nhãn phân hạng trả về mà không rõ mô hình căn cứ vào vùng ảnh nào. Kỹ thuật bản đồ nhiệt **Grad-CAM** do Ramprasaath R. Selvaraju và các cộng sự giới thiệu năm 2017 giải quyết vấn đề này bằng cách xác định những vùng ảnh tác động mạnh nhất tới dự đoán của mô hình, rồi phủ một lớp màu trực quan lên ảnh gốc. Trên ảnh đầu ra, các vùng màu nóng (đỏ, cam, vàng) khoanh nổi trực tiếp vị trí dập nát, úng nước hoặc héo úa, giúp nhân viên sơ chế dễ dàng kiểm chứng lại đề xuất của AI trước khi chốt hạng.
+
+Tuy vậy, cần nhìn nhận thẳng thắn giới hạn kỹ thuật của AI thị giác máy tính trong bài toán nông sản. Mô hình xử lý ảnh chỉ quan sát được **chất lượng ngoại quan bề mặt**, không thể phát hiện dư lượng thuốc bảo vệ thực vật, kim loại nặng hay nhiễm khuẩn vi sinh bên trong sản phẩm. Ngoài ra, độ ổn định của dự đoán vẫn chịu ảnh hưởng bởi ánh sáng khu sơ chế, góc chụp, phông nền và việc mẫu rau được chọn chụp có thực sự đại diện cho toàn bộ lô hàng hay không.
+
+Khi kết hợp hai công nghệ trong hệ thống tham khảo, AI và Blockchain bổ trợ lẫn nhau theo phạm vi rõ ràng. Mô hình AI tạo ra đánh giá ngoại quan thống nhất kèm ảnh mẫu gốc và bản đồ nhiệt Grad-CAM, còn sổ cái Blockchain lưu cố định kết quả phân hạng cùng giá trị băm của các hình ảnh này để chống chỉnh sửa về sau. Cách phối hợp này tạo chuỗi bằng chứng trực quan phục vụ đối chứng giữa các bên và hỗ trợ hậu kiểm, trong khi yếu tố an toàn hóa sinh vẫn do cơ quan kiểm định xác nhận qua quy trình lấy mẫu và cấp chứng nhận độc lập.
 
 ## Tình hình nghiên cứu và các công trình liên quan
 
-Các nghiên cứu trước đây liên quan đến đề tài có thể chia thành ba hướng chính: tích hợp Blockchain với thiết bị thu thập dữ liệu, phân tích thực nghiệm rào cản triển khai, và ứng dụng học sâu phân loại chất lượng nông sản tiến tới kết hợp Blockchain – AI.
+Các công trình liên quan đến đề tài có thể phân thành ba hướng nghiên cứu chính gồm tích hợp Blockchain với phần cứng thu thập dữ liệu, khảo sát thực tiễn và rào cản triển khai, cùng ứng dụng học sâu phân loại nông sản tiến tới kết hợp Blockchain và AI.
 
-### Hướng tiếp cận tích hợp Blockchain với IoT và RFID
+### Nhóm nghiên cứu tích hợp Blockchain với phần cứng thu thập dữ liệu
 
-Công trình đầu tiên của Feng Tian (nhà nghiên cứu về hệ thống thông tin và chuỗi cung ứng tại Đại học Kinh tế và Kinh doanh Vienna, Áo, 2016) đề xuất gắn thẻ RFID với Blockchain cho chuỗi nông sản nhằm tự động ghi nhận thông tin qua từng khâu và hạn chế sửa đổi dữ liệu tập trung. Tuy nhiên, nghiên cứu này chưa xử lý bài toán chi phí thẻ RFID đối với rau củ giá trị thấp và chưa tách riêng phần lưu trữ ngoài chuỗi.
+Hướng tiếp cận đầu tiên tập trung kết nối sổ cái phân tán với thiết bị tự động như thẻ RFID và cảm biến IoT nhằm giảm thao tác nhập tay qua từng chặng. Công trình sớm của Tian (2016) đề xuất gắn thẻ RFID với Blockchain cho chuỗi nông sản để tự động cập nhật dữ liệu kho bãi và hạn chế chỉnh sửa tập trung. Tiếp đó, Caro và các cộng sự (2018) xây dựng nguyên mẫu AgriBlockIoT kết nối cảm biến IoT trên Ethereum và Hyperledger Sawtooth, chứng minh nền tảng phân quyền có độ trễ thấp và mức tiêu thụ tài nguyên ổn định hơn. Ở mức thiết kế tổng quát, Feng và các cộng sự (2020) đề xuất khung kiến trúc nhiều lớp kèm lưu đồ đánh giá điều kiện áp dụng Blockchain cho nông sản.
 
-Tiếp đó, Miguel Pincheira Caro và các cộng sự (nhóm nghiên cứu về IoT và Blockchain trong nông nghiệp tại trung tâm Fondazione Bruno Kessler, Ý, 2018) xây dựng hệ thống thử nghiệm AgriBlockIoT kết nối cảm biến IoT với Blockchain, đồng thời so sánh giữa Ethereum và Hyperledger Sawtooth. Kết quả chỉ ra nền tảng phân quyền Sawtooth cho tốc độ phản hồi nhanh và tiêu tốn tài nguyên ổn định hơn Ethereum. Ở mức tổng quan thiết kế, Huanhuan Feng và các cộng sự (nhóm nghiên cứu về chất lượng, an toàn thực phẩm và kỹ thuật nông nghiệp tại Đại học Nông nghiệp Trung Quốc, 2020) đề xuất khung kiến trúc nhiều lớp (nghiệp vụ, dữ liệu/IoT, Blockchain, ứng dụng) kèm lưu đồ giúp đánh giá khi nào chuỗi cung ứng thực sự cần dùng Blockchain.
+Hạn chế chung của nhóm nghiên cứu này là giả định chuỗi cung ứng có sẵn ngân sách đầu tư thẻ RFID hoặc mạng cảm biến IoT đồng bộ. Cách tiếp cận đó khó khả thi về chi phí đối với hộ nông dân và hợp tác xã rau củ quy mô nhỏ, đồng thời nhiều đề xuất sớm chưa tách rõ dữ liệu dung lượng lớn ra ngoài chuỗi.
 
-### Hướng tiếp cận thực nghiệm và rào cản triển khai
+### Nhóm nghiên cứu thực tiễn triển khai và rào cản áp dụng
 
-Ở hướng nghiên cứu thực tế, Reshma Kamath (nhà nghiên cứu về ứng dụng Blockchain doanh nghiệp tại Đại học Northwestern, Mỹ, 2018) phân tích thí điểm Walmart – IBM Food Trust, ghi nhận lợi ích lớn về tốc độ truy tìm nhưng cũng chỉ ra khó khăn khi chuẩn hóa dữ liệu giữa nhiều nhà cung cấp có trình độ công nghệ khác nhau. Andreas Kamilaris và các cộng sự (nhóm nghiên cứu công nghệ thông minh trong nông nghiệp tại Viện IRTA, Tây Ban Nha và trung tâm RISE, Síp, 2019) nhận định rằng ngoài các giới hạn kỹ thuật, kỹ năng sử dụng công nghệ của nông dân và sự thiếu đồng bộ về quy định pháp lý là trở ngại lớn nhất.
+Hướng tiếp cận thứ hai đi sâu phân tích các thí điểm thực tế để chỉ ra điều kiện kinh tế, quản trị và pháp lý khi vận hành Blockchain. Kamath (2018) khảo sát thí điểm Walmart và IBM Food Trust trên nền tảng Hyperledger Fabric, ghi nhận thời gian truy tìm nguồn gốc một lô xoài giảm từ 7 ngày xuống còn 2,2 giây, nhưng giải pháp này thiết kế cho tập đoàn lớn với chi phí thuê bao vượt tầm cơ sở nhỏ. Kamilaris và các cộng sự (2019) chỉ rõ kỹ năng số của nông dân và sự thiếu đồng bộ về pháp lý là rào cản lớn hơn cả yếu tố kỹ thuật, còn Behnke và Janssen (2020) rút ra 18 điều kiện biên về quy trình và quản trị cần chuẩn hóa trước khi áp dụng Blockchain. Gần đây, Tasic và các cộng sự (2025) nghiên cứu trực tiếp chuỗi rau củ tươi tại châu Âu và khẳng định biên lợi nhuận thấp là nguyên nhân chính khiến nhiều dự án khó duy trì. Tại Việt Nam, Phạm Hải Vũ (2020) khuyến nghị chọn tập dữ liệu tối giản và ưu tiên áp dụng trước cho phân khúc rau sạch, rau VietGAP.
 
-Đáng chú ý, Kay Behnke và Marijn Janssen (hai nhà nghiên cứu về quản trị chuỗi cung ứng và hệ thống thông tin tại Hà Lan, trong đó Marijn Janssen công tác tại Đại học Công nghệ Delft, 2020) phỏng vấn bốn chuỗi cung ứng thực phẩm và chỉ ra 18 điều kiện cần đáp ứng trước về kinh doanh, pháp lý, chất lượng và quy trình truy xuất; theo đó các bên phải chuẩn hóa cách làm việc và cơ chế quản lý chung trước khi đưa Blockchain vào sử dụng. Gần đây, Igor Tasic và các cộng sự (nhóm nghiên cứu kỹ thuật công nghệ thông tin và nông nghiệp tại Đại học Kỹ thuật Cartagena, Tây Ban Nha, 2025) nghiên cứu trực tiếp mặt hàng rau củ tươi tại châu Âu và thẳng thắn chỉ ra nguyên nhân Blockchain hay gặp khó trong thực tế do chi phí đầu tư cao, biên lợi nhuận thấp và khó nối với phần mềm cũ. Tại Việt Nam, Phạm Hải Vũ (nhà nghiên cứu về kinh tế – chính sách công và nông nghiệp, từng công tác tại Học viện Quốc gia Nông học AgroSup Dijon, Pháp, 2020) cho rằng nên chọn tập dữ liệu tối giản và ưu tiên áp dụng trước cho phân khúc rau sạch, hữu cơ có chứng nhận VietGAP thay vì dàn trải cho rau thông thường.
+Nhóm công trình này cung cấp cơ sở thực tiễn rất sát với bài toán rau củ, song chủ yếu dừng ở khảo sát, phân tích quản trị hoặc đánh giá lý thuyết. Các nghiên cứu trong nước trước đây chưa cụ thể hóa thành một kiến trúc kỹ thuật gắn trực tiếp với quy định mới tại Thông tư số 02/2024/TT-BKHCN.
 
-### Hướng tiếp cận phân loại chất lượng bằng học sâu và kết hợp Blockchain – AI
+### Nhóm nghiên cứu AI phân loại chất lượng và kết hợp Blockchain
 
-Song song với hướng truy xuất nguồn gốc, nhiều công trình gần đây tập trung vào tự động hóa đánh giá chất lượng nông sản bằng thị giác máy tính và mở rộng sang xu hướng kết hợp Blockchain với AI. Yonis Gulzar (2023) xây dựng mô hình phân loại ảnh trái cây dựa trên kiến trúc gọn nhẹ MobileNetV2 kết hợp học chuyển giao sâu, chứng minh khả năng đạt độ chính xác cao với chi phí tính toán thấp; tuy nhiên nghiên cứu mới dừng ở bài toán phân loại ảnh độc lập và chưa liên kết kết quả với hệ thống truy xuất nguồn gốc.
+Song song với truy xuất nguồn gốc, nhiều nghiên cứu gần đây tập trung tự động hóa đánh giá độ tươi nông sản bằng học sâu và mở ra xu hướng kết hợp Blockchain với AI. Gulzar (2023) xây dựng mô hình phân loại ảnh trái cây dựa trên kiến trúc nhẹ MobileNetV2 kết hợp học chuyển giao, đạt độ chính xác cao với chi phí tính toán thấp. Tương tự, Amin và các cộng sự (2023) ứng dụng CNN cùng học chuyển giao để phân loại độ tươi nông sản thay cho đánh giá cảm quan thủ công. Tuy nhiên, cả hai nghiên cứu mới dừng ở bài toán xử lý ảnh độc lập, chưa tích hợp giải thích vùng lỗi trực quan và chưa lưu vết kết quả vào hệ thống truy xuất đa bên.
 
-Tương tự, Umer Amin và các cộng sự (2023) ứng dụng mạng nơ-ron tích chập cùng học chuyển giao để tự động phân loại độ tươi của nông sản từ hình ảnh, góp phần giảm sự phụ thuộc vào đánh giá cảm quan thủ công. Dù đạt kết quả khả quan trên tập dữ liệu thực nghiệm, hệ thống chưa tích hợp cơ chế giải thích trực quan vùng hư hỏng và chưa gắn với cơ chế lưu trữ chống sửa đổi giữa các bên trong chuỗi cung ứng.
+Ở góc độ tổng quan đa công nghệ, Hassoun và các cộng sự (2023) hệ thống hóa xu hướng Truy xuất nguồn gốc 4.0 cho chuỗi rau củ quả, nhấn mạnh vai trò bổ trợ giữa Blockchain và thị giác máy tính. Tiếp đó, Ellahi và các cộng sự (2024) tổng quan các chuỗi cung ứng thực phẩm dùng Blockchain và chỉ ra hướng kết hợp với trí tuệ nhân tạo vẫn thiếu các mô hình thiết kế gọn nhẹ kèm cài đặt thử nghiệm cụ thể để kiểm chứng.
 
-Ở tầm nhìn tích hợp đa công nghệ, Abdo Hassoun và các cộng sự (2023) tổng quan việc áp dụng các công nghệ Công nghiệp 4.0 trong chuỗi cung ứng rau củ quả theo hướng Truy xuất nguồn gốc 4.0, nhấn mạnh vai trò bổ trợ giữa Blockchain, AI và thị giác máy tính trong việc vừa minh bạch hành trình vừa kiểm soát chất lượng sản phẩm. Tiếp đó, Rana Muhammad Ellahi và các cộng sự (2024) thực hiện đánh giá hệ thống đối với các chuỗi cung ứng thực phẩm ứng dụng Blockchain, chỉ ra rằng hướng kết hợp sổ cái phân tán với các kỹ thuật trí tuệ nhân tạo còn nhiều khoảng trống chưa được khai thác sâu và cần thêm các mô hình cài đặt thử nghiệm cụ thể để kiểm chứng tính khả thi.
+### So sánh tổng hợp và khoảng trống nghiên cứu
 
-### Tổng hợp so sánh và các hạn chế còn tồn tại
+Để đối chiếu trực diện mức độ đáp ứng của các công trình đi trước với bài toán đặt ra, bảng @tbl:tong-hop-cong-trinh so sánh theo năm tiêu chí cốt lõi gồm: sử dụng Blockchain phân quyền, tách lưu trữ ngoài chuỗi, mức độ phù hợp chuỗi rau củ nhỏ, tích hợp AI phân loại có giải thích trực quan và gắn với khung pháp lý Việt Nam.
 
-Bảng @tbl:tong-hop-cong-trinh tổng hợp các công trình tiêu biểu theo sản phẩm nghiên cứu, công nghệ áp dụng, điểm nổi bật và hạn chế khi đặt trong bối cảnh chuỗi rau củ quy mô nhỏ trong nước.
+Table: So sánh các công trình liên quan theo năm tiêu chí cốt lõi {#tbl:tong-hop-cong-trinh}
+| Công trình | Blockchain phân quyền | Lưu trữ ngoài chuỗi | Phù hợp chuỗi nhỏ | AI kèm giải thích | Gắn pháp lý VN |
+|---|---|---|---|---|---|
+| Tian (2016) | Không | Không | Không | Không | Không |
+| Caro et al. (2018) | Có | Không | Không | Không | Không |
+| Kamath (2018) | Có | Một phần | Không | Không | Không |
+| Kamilaris et al. (2019) | Khảo sát | Khảo sát | Một phần | Không | Không |
+| Feng et al. (2020) | Một phần | Một phần | Một phần | Không | Không |
+| Behnke & Janssen (2020) | Khảo sát | Không | Một phần | Không | Không |
+| Phạm Hải Vũ (2020) | Phân tích | Không | Có | Không | Một phần |
+| Gulzar (2023) | Không | Không | Có | Một phần | Không |
+| Amin et al. (2023) | Không | Không | Có | Một phần | Không |
+| Hassoun et al. (2023) | Khảo sát | Khảo sát | Một phần | Khảo sát | Không |
+| Ellahi et al. (2024) | Khảo sát | Khảo sát | Một phần | Khảo sát | Không |
+| Tasic et al. (2025) | Khảo sát | Không | Có | Không | Không |
+| **Hệ thống đề xuất** | **Có** | **Có** | **Có** | **Có** | **Có** |
 
-Table: Tổng hợp và so sánh các công trình nghiên cứu liên quan {#tbl:tong-hop-cong-trinh}
-| Công trình | Phạm vi sản phẩm | Công nghệ chính | Đóng góp nổi bật | Hạn chế với chuỗi rau củ quy mô nhỏ |
-|---|---|---|---|---|
-| Tian (2016) | Nông sản | RFID + Blockchain | Đề xuất sớm việc gắn RFID với sổ cái phân tán | Chi phí thẻ RFID cao; chưa tách lưu trữ ngoài chuỗi |
-| Caro et al. (2018) | Nông sản | IoT + Ethereum / Sawtooth | Thử nghiệm và so sánh độ trễ hai nền tảng | Phụ thuộc cảm biến IoT; chưa hợp nhập liệu hộ nông dân |
-| Kamath (2018) | Thịt lợn, xoài tươi | Hyperledger Fabric | Giảm thời gian tìm nguồn gốc xoài từ 7 ngày còn 2,2 giây | Thiết kế cho tập đoàn lớn; chi phí vượt tầm HTX nhỏ |
-| Kamilaris et al. (2019) | Nông sản, thực phẩm | Tổng quan đa nền tảng | Chỉ rõ rào cản về kỹ năng số nông dân và pháp lý | Chỉ khảo sát, không đề xuất mô hình kỹ thuật cụ thể |
-| Feng et al. (2020) | Nông sản | Khung kiến trúc nhiều lớp | Đưa ra khung kiến trúc và lưu đồ đánh giá phù hợp | Mức khái quát, chưa cụ thể hóa dữ liệu cho rau củ |
-| Behnke & Janssen (2020) | Chuỗi thực phẩm | Phỏng vấn thực địa | Chỉ ra 18 điều kiện cần chuẩn hóa trước khi áp dụng | Nghiêng về quản lý, không có thiết kế hệ thống |
-| Phạm Hải Vũ (2020) | Nông thực phẩm | Phân tích lý thuyết | Xác định phân khúc rau sạch và bài toán chi phí | Chưa đề xuất kiến trúc kỹ thuật và chưa gắn TT 02/2024 |
-| Gulzar (2023) | Trái cây, nông sản | MobileNetV2 + Học chuyển giao | Chứng minh mô hình nhẹ phân loại ảnh đạt hiệu quả cao | Chưa kết nối truy xuất nguồn gốc và chưa có giải thích vùng lỗi |
-| Amin et al. (2023) | Nông sản tươi | CNN + Học chuyển giao | Tự động hóa phân loại độ tươi bề mặt thay cho mắt thường | Thiếu giải thích trực quan và cơ chế lưu trữ đa bên |
-| Hassoun et al. (2023) | Rau củ quả | Công nghiệp 4.0 (Blockchain, AI) | Tổng quan xu hướng Truy xuất nguồn gốc 4.0 cho rau củ quả | Dừng ở khảo sát tổng quan, chưa thiết kế hệ thống cụ thể |
-| Ellahi et al. (2024) | Chuỗi thực phẩm | Tổng quan hệ thống Blockchain | Chỉ ra khoảng trống kết hợp Blockchain với AI và ứng dụng thực tế | Chưa có kiến trúc tinh gọn hay nguyên mẫu kiểm chứng |
-| Tasic et al. (2025) | Rau củ tươi (EU) | Blockchain + IoT | Phân tích thẳng thắn lý do khó triển khai với rau tươi | Gắn bối cảnh châu Âu, chưa đề xuất mô hình tinh gọn |
+Từ kết quả đối chiếu ở bảng @tbl:tong-hop-cong-trinh, tôi xác định ba khoảng trống nghiên cứu cụ thể làm cơ sở cho phần thiết kế ở Chương 3:
 
-Từ tổng hợp trên, tôi nhận thấy ba hạn chế còn tồn tại trong các nghiên cứu trước đây. Thứ nhất, nhiều giải pháp kỹ thuật giả định chuỗi lớn có sẵn thiết bị RFID hoặc cảm biến IoT, chưa rút gọn thao tác nhập liệu và cấu trúc dữ liệu cho hộ nông dân và HTX quy mô nhỏ. Thứ hai, các nghiên cứu trong nước chưa kết hợp trực tiếp yêu cầu của Thông tư số 02/2024/TT-BKHCN vào một mô hình kiến trúc Consortium Blockchain dùng IPFS và mã QR. Thứ ba, các công trình về truy xuất nguồn gốc bằng Blockchain và các nghiên cứu phân loại chất lượng nông sản bằng học sâu vẫn chủ yếu tách rời nhau; chưa có thiết kế gọn nhẹ kết hợp mạng Blockchain ba tổ chức với mô hình AI phân loại chất lượng ngoại quan có giải thích vùng lỗi (Grad-CAM) phù hợp cho chuỗi rau củ quy mô nhỏ tại Việt Nam.
+- **Thiếu mô hình kỹ thuật gọn nhẹ cho chuỗi rau củ nhỏ:** Nhiều giải pháp trước đòi hỏi thẻ RFID, cảm biến IoT hoặc hạ tầng quy mô tập đoàn, chưa tối giản chi phí và thao tác nhập liệu cho hộ nông dân và hợp tác xã.
+- **Chưa gắn kết khung pháp lý mới của Việt Nam vào kiến trúc kỹ thuật:** Các nghiên cứu hiện có chưa ánh xạ trực tiếp nguyên tắc "một bước trước – một bước sau" của Thông tư số 02/2024/TT-BKHCN vào một hệ thống sổ cái liên minh kết hợp lưu trữ ngoài chuỗi và mã QR.
+- **Chưa tích hợp khép kín Blockchain và AI có giải thích:** Truy xuất nguồn gốc bằng Blockchain và phân loại chất lượng bằng học sâu vẫn chủ yếu tách rời (như mức "Một phần" ở Gulzar và Amin khi chỉ có phân loại ảnh mà chưa có giải thích vùng lỗi); chưa có mô hình tinh gọn kết hợp mạng Hyperledger Fabric ba tổ chức với phân loại ngoại quan kèm Grad-CAM và ràng buộc kiểm soát trên hợp đồng thông minh.

@@ -1,0 +1,29 @@
+OrdererOrgs:
+  - Name: Orderer
+    Domain: greentrace.local
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+        SANS: [localhost, 127.0.0.1]
+PeerOrgs:
+  - Name: CoopOrg
+    Domain: cooporg.greentrace.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS: [localhost, 127.0.0.1]
+    Users: {Count: 0}
+  - Name: SupplyOrg
+    Domain: supplyorg.greentrace.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS: [localhost, 127.0.0.1]
+    Users: {Count: 0}
+  - Name: RegulatorOrg
+    Domain: regulatororg.greentrace.local
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS: [localhost, 127.0.0.1]
+    Users: {Count: 0}

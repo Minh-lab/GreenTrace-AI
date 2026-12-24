@@ -1,0 +1,130 @@
+> greentrace-api@ test:e2e D:\CĐKTPM\GreenTrace-AI\backend
+> node --test dist/test/e2e-flow.spec.js
+
+TAP version 13
+# Subtest: JWT accounts and protected recipient directory
+ok 1 - JWT accounts and protected recipient directory
+  ---
+  duration_ms: 1615.7409
+  type: 'test'
+  ...
+# Subtest: TC-01 wrong MSP
+ok 2 - TC-01 wrong MSP
+  ---
+  duration_ms: 78.861
+  type: 'test'
+  ...
+# Subtest: TC-03 recipient lock and visibility
+ok 3 - TC-03 recipient lock and visibility
+  ---
+  duration_ms: 4368.8961
+  type: 'test'
+  ...
+# Subtest: TC-07 reject blur/invalid and bind AI result
+ok 4 - TC-07 reject blur/invalid and bind AI result
+  ---
+  duration_ms: 150.2679
+  type: 'test'
+  ...
+# Subtest: TC-02 fresh tomato classification
+ok 5 - TC-02 fresh tomato classification
+  ---
+  duration_ms: 1627.4848
+  type: 'test'
+  ...
+# Subtest: TC-06 weight constraint enforced by Fabric
+ok 6 - TC-06 weight constraint enforced by Fabric
+  ---
+  duration_ms: 55.1903
+  type: 'test'
+  ...
+# Subtest: TC-02 pack, ship, certify and public trace
+ok 7 - TC-02 pack, ship, certify and public trace
+  ---
+  duration_ms: 4185.8902
+  type: 'test'
+  ...
+# IPFS matched QmeKKmtCjXmkSFmZhEjHgPBFoFdKVf9ta1eugocVyKMuNi 55723
+# IPFS matched QmU2EQ7Qz9GUUxMEnsg19DifUTw61MCQ8ULhmtfwXpsH2z 90744
+# IPFS matched QmX7KWAUcDFTFAZKv2NnYHoLhzukVtxhT96sXk3DNREXDV 81488
+# Subtest: TC-11 IPFS gateway returns byte-identical image, CAM and PDF
+ok 8 - TC-11 IPFS gateway returns byte-identical image, CAM and PDF
+  ---
+  duration_ms: 179.5328
+  type: 'test'
+  ...
+# Subtest: TC-08 direct SQL tamper and restore
+ok 9 - TC-08 direct SQL tamper and restore
+  ---
+  duration_ms: 277.6919
+  type: 'test'
+  ...
+# Subtest: TC-09 recall takes priority; failed updates roll back
+ok 10 - TC-09 recall takes priority; failed updates roll back
+  ---
+  duration_ms: 1633.3641
+  type: 'test'
+  ...
+# Subtest: TC-04 reject spoiled potato and prohibit packaging
+ok 11 - TC-04 reject spoiled potato and prohibit packaging
+  ---
+  duration_ms: 5290.6401
+  type: 'test'
+  ...
+# Subtest: TC-05 override requires reason and raises visible flag
+ok 12 - TC-05 override requires reason and raises visible flag
+  ---
+  duration_ms: 5128.4827
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28450.068
+
+> greentrace-api@ seed:demo D:\CĐKTPM\GreenTrace-AI\backend
+> node dist/scripts/seed-demo.js
+
+RC-COOP01-20261115-01 ON_SALE VALID LOAI_1 false 7 4011ffea4cc84db859d6ecc8e77bbd8c789f721fa8b19e75a0ac30bbaf2b11b3
+RC-COOP01-20261115-02 PENDING_HANDOVER VALID - false 2 cfd74c42314f021d4104225de82766856e65311b12a029839deb0399ec28e1cd
+RC-COOP01-20261115-03 REJECTED VALID LOAI_BO false 4 7e1e9c4b5758e62fedfd9daf5328cb0d0acc2fb754fd0450c0f371eb84ce222d
+RC-COOP01-20261115-04 GRADED VALID LOAI_BO true 4 eb0a02b3057cd218fd646580f92fb12a65719f58d35b3da6704af617803d5cb1
+RC-COOP01-20261115-05 RECALLED VALID LOAI_1 false 7 cf70ee09a577c52b873aecb5bf6eb8dd99c4b5fb89616b2ee0670c03423dae1f
+
+> greentrace-api@ test:demo D:\CĐKTPM\GreenTrace-AI\backend
+> node --test dist/test/demo.spec.js
+
+TAP version 13
+# RC-COOP01-20261115-01 ON_SALE VALID LOAI_1 false 7 4011ffea4cc84db859d6ecc8e77bbd8c789f721fa8b19e75a0ac30bbaf2b11b3
+# RC-COOP01-20261115-02 PENDING_HANDOVER VALID - false 2 cfd74c42314f021d4104225de82766856e65311b12a029839deb0399ec28e1cd
+# RC-COOP01-20261115-03 REJECTED VALID LOAI_BO false 4 7e1e9c4b5758e62fedfd9daf5328cb0d0acc2fb754fd0450c0f371eb84ce222d
+# RC-COOP01-20261115-04 GRADED VALID LOAI_BO true 4 eb0a02b3057cd218fd646580f92fb12a65719f58d35b3da6704af617803d5cb1
+# RC-COOP01-20261115-05 RECALLED VALID LOAI_1 false 7 cf70ee09a577c52b873aecb5bf6eb8dd99c4b5fb89616b2ee0670c03423dae1f
+# Subtest: demo seed: five valid batches, stable histories
+ok 1 - demo seed: five valid batches, stable histories
+  ---
+  duration_ms: 3068.8141
+  type: 'test'
+  ...
+# RC-COOP01-20261115-01 TAMPERED [ 'cultivationHash' ]
+# RC-COOP01-20261115-01 VALID []
+# Subtest: demo tamper and restore
+ok 2 - demo tamper and restore
+  ---
+  duration_ms: 2383.8743
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5664.8512

@@ -1,0 +1,53 @@
+
+> greentrace-web@ test D:\CĐKTPM\GreenTrace-AI\frontend
+> node tests/browser.mjs
+
+Login OK
+BATCH=E2E-UI-1798071882027
+201 http://127.0.0.1:4000/api/batches
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/harvest
+201 http://127.0.0.1:4000/api/batches
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-P/harvest
+201 http://127.0.0.1:4000/api/batches
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-T/harvest
+403 http://127.0.0.1:4000/api/batches/RC-COOP01-20261115-02/handover/confirm
+403 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/handover/confirm
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/handover/confirm
+422 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/ai-preview
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/ai-preview
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/grade
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-P/handover/confirm
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-P/ai-preview
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-P/grade
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-T/handover/confirm
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-T/ai-preview
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-T/grade
+409 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/pack
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/pack
+QR decoded http://localhost:3000/trace/E2E-UI-1798071882027-C
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/ship-retail
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-C/certificates
+201 http://127.0.0.1:4000/api/batches/E2E-UI-1798071882027-T/recall
+
+> greentrace-api@ demo:tamper D:\CĐKTPM\GreenTrace-AI\backend
+> node dist/scripts/tamper.js tamper
+
+RC-COOP01-20261115-01 TAMPERED [ 'cultivationHash' ]
+
+> greentrace-api@ demo:restore D:\CĐKTPM\GreenTrace-AI\backend
+> node dist/scripts/tamper.js restore
+
+RC-COOP01-20261115-01 VALID []
+TC-08 restored
+TC-11 http://localhost:8080/ipfs/QmedQB5WwYzDtE6afb9sfyuwo1yqeAfL2ubkosdGXKgmR1 116434
+TC-11 http://localhost:8080/ipfs/QmS9r6fYNZ1jPEJG4jgFo6qcW16KiUe1rMrXBTaCgaNPi3 92852
+TC-11 http://localhost:8080/ipfs/QmX7KWAUcDFTFAZKv2NnYHoLhzukVtxhT96sXk3DNREXDV 81488
+TC-10 three identical peer histories E2E-UI-1798071882027-C 7
+TC-12 01-login 1440 980
+TC-12 02-batches 1440 980
+TC-12 03-detail 1440 980
+TC-12 04-grade 1440 980
+TC-12 05-trace-green 1440 1291
+TC-12 06-trace-orange 1440 1291
+TC-12 07-trace-red 1440 1295
+PASS 159.0.4402.78 E2E-UI-1798071882027

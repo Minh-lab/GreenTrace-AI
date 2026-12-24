@@ -135,15 +135,15 @@ Tài liệu này là **bảng đối chiếu chính thức** dùng để kiểm 
 
 Hermes chỉ được xem là hoàn tất khi toàn bộ 12 kịch bản dưới đây chạy đạt thực tế trên `localhost`:
 
-- [ ] **TC-01 (Phân quyền tổ chức):** Tài khoản `CoopOrg` không thể gọi đóng gói hay thu hồi; `SupplyOrg` không thể tạo lô hay gắn chứng nhận VietGAP; `RegulatorOrg` không thể xác nhận bàn giao.
-- [ ] **TC-02 (Luồng chuẩn đầy đủ):** Tạo lô (`CoopOrg`) $\rightarrow$ Thu hoạch & giao cho `SOCHE_A` $\rightarrow$ `SOCHE_A` xác nhận nhận $\rightarrow$ AI phân loại đạt `LOAI_1` kèm Grad-CAM $\rightarrow$ Đóng gói sinh QR $\rightarrow$ Cập nhật bày bán $\rightarrow$ `RegulatorOrg` gắn VietGAP $\rightarrow$ Quét QR báo **Hợp lệ (Xanh)**.
-- [ ] **TC-03 (Khóa đích danh đơn vị nhận):** `CoopOrg` giao lô cho `SOCHE_A`; đăng nhập tài khoản `SOCHE_B` cố xác nhận nhận lô đó $\rightarrow$ hệ thống và Chaincode **từ chối**.
-- [ ] **TC-04 (Chặn lô hỏng từ AI):** Tải ảnh rau củ hỏng thật $\rightarrow$ AI chấm `LOAI_BO` kèm vùng Grad-CAM đúng chỗ hỏng $\rightarrow$ xác nhận lưu $\rightarrow$ lô tự khóa `REJECTED` và nút đóng gói/sinh QR bị chặn ở cả giao diện lẫn Chaincode.
-- [ ] **TC-05 (Ghi đè nâng hạng & Gắn cờ hậu kiểm):** AI chấm `LOAI_2` hoặc `LOAI_BO`, nhân viên sửa nâng lên `LOAI_1` $\rightarrow$ bắt buộc phải nhập lý do ghi đè; sau khi lưu, cờ **`OVERRIDE_FLAGGED`** tự động xuất hiện và lọc được ngay trên bảng của `RegulatorOrg`.
-- [ ] **TC-06 (Chặn gian lận khối lượng):** Lô thu hoạch `200 kg`; `SupplyOrg` cố nhập đóng gói `450 gói × 0,5 kg = 225 kg` $\rightarrow$ Chaincode từ chối.
-- [ ] **TC-07 (Chặn ảnh không hợp lệ):** Tải tệp sai định dạng hoặc ảnh quá mờ vào dịch vụ AI $\rightarrow$ trả thông báo lỗi rõ ràng, không tạo bản ghi phân loại giả.
-- [ ] **TC-08 (Phát hiện sửa lén dữ liệu PostgreSQL):** Dùng SQL sửa trực tiếp nhật ký canh tác hoặc thông tin vận chuyển trong PostgreSQL $\rightarrow$ mở lại `/trace/{batchId}` lập tức chuyển sang **Cảnh báo Cam (Lệch mã băm SHA-256)**.
-- [ ] **TC-09 (Thu hồi sự cố):** `RegulatorOrg` kích hoạt thu hồi kèm tệp PDF biên bản $\rightarrow$ trang `/trace/{batchId}` lập tức chuyển sang **Cảnh báo Đỏ (`Đang thu hồi`)** và mọi thao tác cập nhật tiếp theo của `CoopOrg`/`SupplyOrg` đều bị chặn.
-- [ ] **TC-10 (Kiểm chứng Blockchain thật):** Chạy lệnh truy vấn trực tiếp trên container `peer0.cooporg`, `peer0.supplyorg` và `peer0.regulatororg` đều trả về đúng dữ liệu lô hàng đồng bộ trên kênh `greentrace`.
-- [ ] **TC-11 (Kiểm chứng IPFS thật):** Mở đường dẫn ảnh gốc, ảnh Grad-CAM và PDF VietGAP trực tiếp qua IPFS Gateway `http://localhost:8080/ipfs/{CID}` hiển thị đúng tệp đã tải lên.
-- [ ] **TC-12 (Xuất bằng chứng thực nghiệm):** Sinh đầy đủ `specs/artifacts/ai-metrics.json`, `specs/artifacts/confusion-matrix.png` và ảnh chụp màn hình 5 giao diện thật để cập nhật Chương 4 báo cáo.
+- [x] **TC-01 (Phân quyền tổ chức):** Tài khoản `CoopOrg` không thể gọi đóng gói hay thu hồi; `SupplyOrg` không thể tạo lô hay gắn chứng nhận VietGAP; `RegulatorOrg` không thể xác nhận bàn giao.
+- [x] **TC-02 (Luồng chuẩn đầy đủ):** Tạo lô (`CoopOrg`) $\rightarrow$ Thu hoạch & giao cho `SOCHE_A` $\rightarrow$ `SOCHE_A` xác nhận nhận $\rightarrow$ AI phân loại đạt `LOAI_1` kèm Grad-CAM $\rightarrow$ Đóng gói sinh QR $\rightarrow$ Cập nhật bày bán $\rightarrow$ `RegulatorOrg` gắn VietGAP $\rightarrow$ Quét QR báo **Hợp lệ (Xanh)**.
+- [x] **TC-03 (Khóa đích danh đơn vị nhận):** `CoopOrg` giao lô cho `SOCHE_A`; đăng nhập tài khoản `SOCHE_B` cố xác nhận nhận lô đó $\rightarrow$ hệ thống và Chaincode **từ chối**.
+- [x] **TC-04 (Chặn lô hỏng từ AI):** Tải ảnh rau củ hỏng thật $\rightarrow$ AI chấm `LOAI_BO` kèm vùng Grad-CAM đúng chỗ hỏng $\rightarrow$ xác nhận lưu $\rightarrow$ lô tự khóa `REJECTED` và nút đóng gói/sinh QR bị chặn ở cả giao diện lẫn Chaincode.
+- [x] **TC-05 (Ghi đè nâng hạng & Gắn cờ hậu kiểm):** AI chấm `LOAI_2` hoặc `LOAI_BO`, nhân viên sửa nâng lên `LOAI_1` $\rightarrow$ bắt buộc phải nhập lý do ghi đè; sau khi lưu, cờ **`OVERRIDE_FLAGGED`** tự động xuất hiện và lọc được ngay trên bảng của `RegulatorOrg`.
+- [x] **TC-06 (Chặn gian lận khối lượng):** Lô thu hoạch `200 kg`; `SupplyOrg` cố nhập đóng gói `450 gói × 0,5 kg = 225 kg` $\rightarrow$ Chaincode từ chối.
+- [x] **TC-07 (Chặn ảnh không hợp lệ):** Tải tệp sai định dạng hoặc ảnh quá mờ vào dịch vụ AI $\rightarrow$ trả thông báo lỗi rõ ràng, không tạo bản ghi phân loại giả.
+- [x] **TC-08 (Phát hiện sửa lén dữ liệu PostgreSQL):** Dùng SQL sửa trực tiếp nhật ký canh tác hoặc thông tin vận chuyển trong PostgreSQL $\rightarrow$ mở lại `/trace/{batchId}` lập tức chuyển sang **Cảnh báo Cam (Lệch mã băm SHA-256)**.
+- [x] **TC-09 (Thu hồi sự cố):** `RegulatorOrg` kích hoạt thu hồi kèm tệp PDF biên bản $\rightarrow$ trang `/trace/{batchId}` lập tức chuyển sang **Cảnh báo Đỏ (`Đang thu hồi`)** và mọi thao tác cập nhật tiếp theo của `CoopOrg`/`SupplyOrg` đều bị chặn.
+- [x] **TC-10 (Kiểm chứng Blockchain thật):** Chạy lệnh truy vấn trực tiếp trên container `peer0.cooporg`, `peer0.supplyorg` và `peer0.regulatororg` đều trả về đúng dữ liệu lô hàng đồng bộ trên kênh `greentrace`.
+- [x] **TC-11 (Kiểm chứng IPFS thật):** Mở đường dẫn ảnh gốc, ảnh Grad-CAM và PDF VietGAP trực tiếp qua IPFS Gateway `http://localhost:8080/ipfs/{CID}` hiển thị đúng tệp đã tải lên.
+- [x] **TC-12 (Xuất bằng chứng thực nghiệm):** Sinh đầy đủ `specs/artifacts/ai-metrics.json`, `specs/artifacts/confusion-matrix.png` và ảnh chụp màn hình 5 giao diện thật để cập nhật Chương 4 báo cáo.
