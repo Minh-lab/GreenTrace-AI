@@ -352,7 +352,7 @@ function Pack({ b }: { b: Batch }) {
   );
 }
 function Packed({ b }: { b: Batch }) {
-  const data = "http://localhost:3000/trace/" + b.batchId;
+  const data = (process.env.NEXT_PUBLIC_WEB_ORIGIN || "http://localhost:3000") + "/trace/" + b.batchId;
   function download() {
     const svg = document.querySelector("#label svg");
     if (!svg) return;

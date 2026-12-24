@@ -40,7 +40,7 @@ export class AiClient {
     if (!file) throw new UnprocessableEntityException("Thiếu ảnh");
     const form = multipart(file.buffer, "image", file.mimetype);
     form.append("vegetableType", vegetableType);
-    const response = await fetch("http://127.0.0.1:8000/api/v1/classify", {
+    const response = await fetch(`http://${process.env.AI_HOST || "127.0.0.1"}:8000/api/v1/classify`, {
       method: "POST",
       body: form,
       signal: AbortSignal.timeout(30000),

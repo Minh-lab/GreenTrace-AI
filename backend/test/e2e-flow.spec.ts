@@ -284,7 +284,7 @@ function gateway(url: string, depth = 0): Promise<Buffer> {
     );
     get(
       {
-        hostname: "127.0.0.1",
+        hostname: process.env.IPFS_HOST || "127.0.0.1",
         port: 8080,
         path: u.pathname,
         headers: { Host: u.host },

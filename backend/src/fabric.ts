@@ -28,7 +28,7 @@ export class Fabric {
       const pem = (s: string) =>
         readFileSync("../infra/identities/" + unit + "/" + s + ".pem");
       const client = new Client(
-        "127.0.0.1:" + port,
+        (process.env.FABRIC_DNS === "true" ? `peer0.${mspId.slice(0, -3).toLowerCase()}.greentrace.local` : "127.0.0.1") + ":" + port,
         credentials.createSsl(pem("tls")),
         {
           "grpc.ssl_target_name_override":

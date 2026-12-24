@@ -1,0 +1,58 @@
+name: greentrace
+include:
+  - path:
+      - ./infra/docker-compose.yml
+      - ./infra/compose.runtime.yaml
+    project_directory: ./infra
+
+x-check: &check
+  interval: 15s
+  timeout: 6s
+  retries: 8
+  start_period: 60s
+  start_interval: 3s
+
+services:
+  ai-service:
+    build: ./ai-service
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)"]
+  backend:
+    build: ./backend
+    ports: ["127.0.0.1:4000:4000"]
+    environment:
+      DATABASE_URL: postgresql://greentrace:greentrace@postgres:5432/greentrace
+      IPFS_HOST: ipfs
+      AI_HOST: ai-service
+      WEB_PORT: "3001"
+      FABRIC_DNS: 'true'
+      LISTEN_HOST: 0.0.0.0
+    volumes:
+      - type: bind
+        source: ./infra/identities
+        target: /app/infra/identities
+        read_only: true
+        bind: {create_host_path: false}
+      - ./specs/demo-images:/app/specs/demo-images:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      ipfs: {condition: service_healthy}
+      ai-service: {condition: service_healthy}
+      chaincode-greentrace: {condition: service_healthy}
+      peer0.cooporg: {condition: service_started}
+      peer0.supplyorg: {condition: service_started}
+      peer0.regulatororg: {condition: service_started}
+      orderer.greentrace.local: {condition: service_started}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/auth/units').then(r=>process.exit(r.status===401?0:1))"]
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/login').then(r=>process.exit(r.ok?0:1))"]

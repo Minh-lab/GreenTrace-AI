@@ -7,7 +7,7 @@ import { PNG } from "pngjs";
 const browser = await chromium.launch({
     channel: process.env.CHANNEL || "msedge",
   }),
-  base = "http://localhost:3000",
+  base = process.env.WEB_ORIGIN || "http://localhost:3001",
   p = await browser.newPage({
     viewport: { width: 1440, height: 980 },
     baseURL: base,
@@ -19,7 +19,8 @@ p.on("pageerror", (e) => {
 });
 p.setDefaultTimeout(60000);
 p.setDefaultNavigationTimeout(60000);
-const out = "../specs/artifacts/screenshots/",
+let previewCam;
+const out = process.env.SCREENSHOT_DIR || "../specs/artifacts/screenshots/",
   seed = "RC-COOP01-20261115-0",
   images = "../specs/demo-images/";
 fs.mkdirSync(out, { recursive: true });
@@ -163,6 +164,7 @@ try {
     await file(filename);
     const preview = await send("Phân tích ảnh");
     assert.equal(preview.aiGrade, expected);
+    if (batchId === id) previewCam = Buffer.from(preview.gradcamPngBase64, "base64");
     await see("Chốt hạng");
     await shot(
       batchId === id
@@ -272,8 +274,7 @@ try {
   await see("LÔ HÀNG ĐANG THU HỒI");
   await shot("07-trace-red");
   const demo = (action) =>
-    execFileSync("pnpm.cmd", ["--dir", "../backend", "demo:" + action], {
-      shell: true,
+    execFileSync("docker", ["compose", "exec", "-T", "backend", "pnpm", "demo:" + action], {
       stdio: "inherit",
     });
   try {
@@ -298,7 +299,7 @@ try {
   assert.equal(a.integrityStatus, "VALID");
   for (const [cid, path] of [
     [a.qualityGrade.imageCid, "dua-tuoi.jpg"],
-    [a.qualityGrade.gradcamCid, "../artifacts/ai-gradcam-dua-tuoi.png"],
+    [a.qualityGrade.gradcamCid, "Grad-CAM"],
     [a.certificates[0].pdfCid, "vietgap-mau.pdf"],
   ]) {
     const url = "http://localhost:8080/ipfs/" + cid;
@@ -310,7 +311,7 @@ try {
         return Array.from(new Uint8Array(await response.arrayBuffer()));
       }, url),
     );
-    assert(bytes.equals(fs.readFileSync(images + path)), path);
+    assert(bytes.equals(path === "Grad-CAM" ? previewCam : fs.readFileSync(images + path)), path);
     console.log("TC-11", url, bytes.length);
   }
   const peers = ["cooporg", "supplyorg", "regulatororg"].map((org, i) =>

@@ -21,7 +21,7 @@ export function multipart(
 export class Ipfs {
   async add(data: Buffer, onlyHash = false) {
     const res = await fetch(
-      "http://127.0.0.1:5001/api/v0/add?" +
+      `http://${process.env.IPFS_HOST || "127.0.0.1"}:5001/api/v0/add?` +
         (onlyHash ? "only-hash=true&pin=false" : "pin=true"),
       {
         method: "POST",

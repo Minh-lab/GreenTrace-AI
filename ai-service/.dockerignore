@@ -1,0 +1,6 @@
+*
+!app/
+!models/
+!models/mobilenetv3_veg.pt
+**/__pycache__
+!requirements.txt

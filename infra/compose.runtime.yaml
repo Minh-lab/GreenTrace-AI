@@ -1,0 +1,4 @@
+# Default to CCAAS only for the already provisioned full stack.
+services:
+  chaincode-greentrace:
+    profiles: !reset []

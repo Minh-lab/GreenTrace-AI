@@ -93,7 +93,7 @@ export class Trace {
       Object.entries(files).map(async ([key, cid]) => {
         try {
           if (/^[a-zA-Z0-9]+$/.test(cid)) {
-            const res = await fetch("http://127.0.0.1:8080/ipfs/" + cid, {
+            const res = await fetch(`http://${process.env.IPFS_HOST || "127.0.0.1"}:8080/ipfs/` + cid, {
               signal: AbortSignal.timeout(12000),
             });
             if (
